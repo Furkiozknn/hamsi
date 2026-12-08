@@ -27,7 +27,7 @@
 
 <!-- gameplay gif -->
 
-> **v2.1 (Kasım 2026):** What's new window and a record of your last 8 seasons on the title screen, two new badges, a fixed title-screen link, Turkish page metadata and a 404 page. See [CHANGELOG.md](CHANGELOG.md).
+> **v2.2 (December 2026):** Fixed 3D camera aspect/FOV, long net clipping and gillnet soak/haul visuals; preserved intraday time/goal and mute state in saves while isolating `?auto`; improved portrait toast placement, multi-touch pointer tracking, text scaling, dialog ARIA/focus and GPU/sonar cleanup. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
@@ -102,8 +102,9 @@
 
 - **Audio control:** `N` toggles music (`M` opens the map), `X` toggles sound effects; the speaker button in the top bar mutes music and effects together and is remembered.
 - **Touch:** Virtual throttle slider, rudder wheel, map, sound, language globe, speed toggle, and context Net / Dock buttons.
-- **Time & camera:** `T` cycles simulation speed (x1 / x2 / x3); drag to orbit the camera, mouse wheel to zoom.
-- **Persistence:** Settings are saved in `localStorage` under `arena.hamsi.settings`, active run under `arena.hamsi.save`, and best result under `arena.hamsi.best`. Turkish is the default language.
+- **Time & camera:** `T` cycles simulation speed (x1 / x2 / x4); drag to orbit the camera, mouse wheel to zoom.
+- **Records, clean-haul feedback & tips (v2.3):** Personal records (biggest haul, best daily catch and sales, longest clean-close streak, totals) are listed in the What's new window and announced when beaten; a clean ring close shows a message and streak counter; one-time first-minutes tips can be switched off in Settings.
+- **Persistence:** Settings are saved in `localStorage` under `arena.hamsi.settings`, active run under `arena.hamsi.save`, and best result under `arena.hamsi.best`; records under `arena.hamsi.records` and tips under `arena.hamsi.tips`. Turkish is the default language.
 
 <details>
 <summary><b>URL flags for testing</b></summary>
