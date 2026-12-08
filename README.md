@@ -103,7 +103,8 @@
 - **Audio control:** `N` toggles music (`M` opens the map), `X` toggles sound effects; the speaker button in the top bar mutes music and effects together and is remembered.
 - **Touch:** Virtual throttle slider, rudder wheel, map, sound, language globe, speed toggle, and context Net / Dock buttons.
 - **Time & camera:** `T` cycles simulation speed (x1 / x2 / x4); drag to orbit the camera, mouse wheel to zoom.
-- **Persistence:** Settings are saved in `localStorage` under `arena.hamsi.settings`, active run under `arena.hamsi.save`, and best result under `arena.hamsi.best`. Turkish is the default language.
+- **Records, clean-haul feedback & tips (v2.3):** Personal records (biggest haul, best daily catch and sales, longest clean-close streak, totals) are listed in the What's new window and announced when beaten; a clean ring close shows a message and streak counter; one-time first-minutes tips can be switched off in Settings.
+- **Persistence:** Settings are saved in `localStorage` under `arena.hamsi.settings`, active run under `arena.hamsi.save`, and best result under `arena.hamsi.best`; records under `arena.hamsi.records` and tips under `arena.hamsi.tips`. Turkish is the default language.
 
 <details>
 <summary><b>URL flags for testing</b></summary>

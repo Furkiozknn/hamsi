@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## v2.3 · Aralık 2026
+
+- **Kişisel rekorlar:** En büyük çekim, bir günde en çok av, bir günde en çok satış ve en uzun temiz kapanış serisi ile toplam çekim/av sayıları `arena.hamsi.records` anahtarında tutulur; Yenilikler penceresinde listelenir, rekor kırılınca bildirim ve gün özetinde «Yeni rekor» satırı çıkar. İlk değer yalnızca çıtayı belirler.
+- **Temiz çekim geri bildirimi:** Halka ağı iyi kapatıldığında (açıklık < 7 m, 3'ten fazla balık) «Temiz kapanış!» ve seri sayacı bildirimi gösterilir. Yalnızca görsel/yazı geri bildirimidir; puanlama, hedef ve denge değişmedi.
+- **İlk dakika ipuçları:** Sonar, sürüye yaklaşma ve satış için birer kez gösterilen kısa ipuçları (`arena.hamsi.tips`); Ayarlar → İpuçları ile kapatılır, tekrar açınca yeniden gösterilir.
+- Hepsi TR/EN; `?auto` ve sessiz kiplerde hiçbiri çalışmaz ve kayıt yazmaz.
+
 ## v2.2 · Aralık 2026
 
 - **3D kamera ve ağ görselleri:** `resize()` içindeki `camera.updateProjectionMatrix()` çağrısı düzeltildi (ekran oranına göre gerçek en-boy oranı ve portrede `76°` FOV çalışıyor); yükseltilmiş uzun ağlarda 3D kırpılmayı önlemek için ağ tamponu `512` noktaya çıkarıldı; düz ağın (`gill`) suda bırakılma (`soak`) ve toplanma (`haul`) fazlarındaki hatalı bağlantı/kapanma çizimi düzeltildi.
