@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d2230">
 <title>Hamsi · Karadeniz Balıkçılık Oyunu</title>
 <meta name="arena-game" content="hamsi">
@@ -26,7 +26,7 @@
 :root{
   --accent:#1E88E5; --accent-l:#64B5F6; --accent-d:#1565C0; --ink:#e6f0f2; --dim:#9db1b8; --sonar:#00E676; --steel:#24343F; --sodium:#FFB74D;
   --glass:rgba(14,22,27,.56); --glass-b:rgba(0,230,118,.26); --bad:#ff7a66; --good:#00E676; --warn:#FFB74D;
-  --r:6px; --fs:15px; --mono:"Cascadia Mono",Consolas,"Lucida Console",monospace; --head:Bahnschrift,"Segoe UI Semibold","Segoe UI",system-ui,sans-serif;
+  --r:6px; --fs:calc(15px * var(--arena-text-scale,1)); --mono:"Cascadia Mono",Consolas,"Lucida Console",monospace; --head:Bahnschrift,"Segoe UI Semibold","Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0c161c;color:var(--ink);
@@ -133,7 +133,7 @@ body.touch #goal{top:calc(var(--barh,56px) + max(8px,env(safe-area-inset-top)) +
 body.touch #gauges{bottom:auto;top:calc(var(--barh,56px) + max(8px,env(safe-area-inset-top)) + 70px);width:170px;grid-template-columns:auto 64px 44px;font-size:11px;padding:6px 8px}
 body.touch #actions{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;align-items:flex-end}
 body.touch #actions .btn{min-height:44px;padding:6px 13px;font-size:14px}
-body.touch #actions .hint{font-size:11.5px;padding:3px 10px;max-width:calc(100vw - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch #actions .hint{font-size:calc(11.5px * var(--arena-text-scale,1));padding:4px 10px;max-width:min(260px,calc(100vw - 100px));line-height:1.25;text-align:right;white-space:normal}
 @media (max-width:700px){
   #topbar{gap:8px}
   #topbar .brand span{display:none}
@@ -317,6 +317,7 @@ body.touch #actions #bGear svg.ic{width:16px;height:16px}
 @media (orientation:portrait) and (min-height:701px){
   body.touch{--sonw:min(356px,calc(100vw - 36px),calc((100vh - 649px) * 600 / 344))}
   body.touch #sonar{top:calc(var(--barh,56px) + max(8px,env(safe-area-inset-top)) + 118px)}
+  body.touch #toasts{top:calc(var(--barh,56px) + max(8px,env(safe-area-inset-top)) + 118px + var(--sonw) * 344 / 600 + 18px)}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}#lens,#wcard.warn,canvas#gl.catch-flash,canvas#gl.screen-flash{animation:none!important;filter:none!important}} /* A11y: disable infinite animations */
 html[data-arena-reduced-motion] :is(#lens,#wcard.warn,canvas#gl.catch-flash,canvas#gl.screen-flash){animation:none!important;filter:none!important} /* the same when "Reduce motion" is on in the Arena panel */
@@ -398,6 +399,7 @@ input[type=range]{accent-color:var(--yel)}
   .cardFace{width:44px;height:44px}
 }
 @media (max-height:560px){.hero{height:72px}.hero .heroPic{height:72px}.hero .heroReis{height:66px}.hero .heroFish{height:36px}.endPic{display:none}.cardFace{width:34px;height:34px}}
+.card .sub{font-size:calc(17px * var(--arena-text-scale,1))}.card .how{font-size:calc(13.5px * var(--arena-text-scale,1))}.newsl,.hist,ul.feat li{font-size:calc(14px * var(--arena-text-scale,1))}.item b{font-size:calc(15px * var(--arena-text-scale,1))}.item small{font-size:calc(12.5px * var(--arena-text-scale,1))}.best{font-size:calc(13px * var(--arena-text-scale,1))}.smallnote,.foot{font-size:calc(12px * var(--arena-text-scale,1))}
 </style>
 <script>/*ARENA-KIT:BEGIN v1.3.2 sha256:ce77e23fab7c*/
 /* ARENA-KIT v1 — shared layer for the 21 Claude Game Arena games.
@@ -1286,7 +1288,7 @@ const EASE = {
 const his = (() => {
   const tweens = new Set();
   let stopT = 0, olcek = 1, travma = 0;
-  const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (window.Arena && Arena.settings && Arena.settings.motion === false); } catch (e) { return false; } };
+  const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (window.Arena && Arena.settings && (Arena.settings.reducedMotion === true || Arena.settings.motion === false)); } catch (e) { return false; } };
   const api = {
     EASE,
     tween(obj, hedef, sure = 0.3, ease = 'outCubic') {
@@ -1443,22 +1445,22 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
   </div>
 </div>
 
-<div class="screen dim" id="harbor">
+<div class="screen dim" id="harbor" role="dialog" aria-modal="true" aria-labelledby="hTitle">
   <div class="card glass wide">
     <div class="hbar"><div class="hTitleRow"><img class="cardFace" src="assets/3d/hamsi_yuz.webp" alt=""><h2 id="hTitle"></h2></div><div class="meta"><span><small data-i18n="day">Gün</small><b id="hDay"></b></span><span><small data-i18n="money">Para</small><b id="hMoney" style="color:var(--warn)"></b></span><span><small data-i18n="loan">Kredi</small><b id="hLoan" style="color:var(--bad)"></b></span></div></div>
-    <div class="tabs" role="tablist"><button class="btn sel" data-tab="market"></button><button class="btn" data-tab="upg"></button><button class="btn" data-tab="boat"></button><button class="btn" data-tab="yard"></button></div>
+    <div class="tabs" role="tablist"><button class="btn sel" role="tab" aria-selected="true" data-tab="market"></button><button class="btn" role="tab" aria-selected="false" data-tab="upg"></button><button class="btn" role="tab" aria-selected="false" data-tab="boat"></button><button class="btn" role="tab" aria-selected="false" data-tab="yard"></button></div>
     <div id="hBody" class="list"></div>
     <div class="hfoot"><span class="smallnote" id="hNote"></span><div class="row"><button class="btn" id="hWait" data-i18n="waitdusk">Akşamı bekle (19:00)</button><button class="btn" id="hEnd" data-i18n="endday">Sabaha kadar uyu</button><button class="btn primary" id="hSail" data-i18n="sail">Denize çık</button></div></div>
   </div>
 </div>
 
-<div class="screen dim" id="summary"><div class="card glass"><div class="cardHead"><img class="cardFace" src="assets/3d/reis_yuz.webp" alt=""><h2 id="sumT"></h2></div><div id="sumBody"></div><div class="col"><button class="btn primary" id="sumNext"></button><button class="btn" id="sumShare" data-i18n="share">Paylaş</button></div></div></div>
+<div class="screen dim" id="summary" role="dialog" aria-modal="true" aria-labelledby="sumT"><div class="card glass"><div class="cardHead"><img class="cardFace" src="assets/3d/reis_yuz.webp" alt=""><h2 id="sumT"></h2></div><div id="sumBody"></div><div class="col"><button class="btn primary" id="sumNext"></button><button class="btn" id="sumShare" data-i18n="share">Paylaş</button></div></div></div>
 
-<div class="screen dim" id="ending"><div class="card glass"><div class="endPic" aria-hidden="true"><img class="endBg" src="assets/3d/final_kare.webp" alt=""><img class="endReis" src="assets/3d/reis_sevinc.webp" alt=""></div><h2 id="endT"></h2><p id="endSub"></p><div class="stars" id="endStars"></div><div id="endBody"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="endAgain" data-i18n="again">Tekrar oyna</button><button class="btn" id="endShare" data-i18n="share">Paylaş</button><a class="btn" id="endOther" href="https://furkiozknn.github.io/" target="_blank" rel="noopener" data-i18n="another">Başka oyun</a><button class="btn" id="endMenu" data-i18n="menu">Ana menü</button></div></div></div>
+<div class="screen dim" id="ending" role="dialog" aria-modal="true" aria-labelledby="endT"><div class="card glass"><div class="endPic" aria-hidden="true"><img class="endBg" src="assets/3d/final_kare.webp" alt=""><img class="endReis" src="assets/3d/reis_sevinc.webp" alt=""></div><h2 id="endT"></h2><p id="endSub"></p><div class="stars" id="endStars"></div><div id="endBody"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="endAgain" data-i18n="again">Tekrar oyna</button><button class="btn" id="endShare" data-i18n="share">Paylaş</button><a class="btn" id="endOther" href="https://furkiozknn.github.io/" target="_blank" rel="noopener" data-i18n="another">Başka oyun</a><button class="btn" id="endMenu" data-i18n="menu">Ana menü</button></div></div></div>
 
-<div class="screen dim" id="pause"><div class="card glass"><div class="cardHead"><img class="cardFace" src="assets/3d/hamsi_yuz.webp" alt=""><h2 data-i18n="paused">Duraklatıldı</h2></div><div class="col"><button class="btn primary" id="pResume" data-i18n="resume">Devam</button><button class="btn" id="pRestart" data-i18n="restart">Yeniden başla</button><button class="btn" id="pSet" data-i18n="settings">Ayarlar</button><button class="btn" id="pMenu" data-i18n="menu">Ana menü</button></div></div></div>
+<div class="screen dim" id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseT"><div class="card glass"><div class="cardHead"><img class="cardFace" src="assets/3d/hamsi_yuz.webp" alt=""><h2 id="pauseT" data-i18n="paused">Duraklatıldı</h2></div><div class="col"><button class="btn primary" id="pResume" data-i18n="resume">Devam</button><button class="btn" id="pRestart" data-i18n="restart">Yeniden başla</button><button class="btn" id="pSet" data-i18n="settings">Ayarlar</button><button class="btn" id="pMenu" data-i18n="menu">Ana menü</button></div></div></div>
 
-<div class="screen dim" id="settings"><div class="card glass"><h2 data-i18n="settings">Ayarlar</h2>
+<div class="screen dim" id="settings" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card glass"><h2 id="setT" data-i18n="settings">Ayarlar</h2>
   <div class="set">
     <label for="vMaster" data-i18n="vmaster">Ana ses</label><input type="range" id="vMaster" min="0" max="100"><output id="oMaster"></output>
     <label for="vMusic" data-i18n="vmusic">Müzik</label><input type="range" id="vMusic" min="0" max="100"><output id="oMusic"></output>
@@ -1474,7 +1476,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
   <h3 data-i18n="hist_title">Son sezonlar</h3><div class="hist" id="histBody"></div>
   <div class="col" style="margin-top:14px"><button class="btn primary" id="newsClose" data-i18n="close">Kapat</button></div></div></div>
 
-<div class="screen dim" id="mapscr"><div class="card glass wide"><h2 data-i18n="map">Harita</h2><canvas id="mapc" width="640" height="520"></canvas><p class="smallnote" id="mapNote"></p><div class="col"><button class="btn primary" id="mapClose" data-i18n="close">Kapat</button></div></div></div>
+<div class="screen dim" id="mapscr" role="dialog" aria-modal="true" aria-labelledby="mapT"><div class="card glass wide"><h2 id="mapT" data-i18n="map">Harita</h2><canvas id="mapc" width="640" height="520"></canvas><p class="smallnote" id="mapNote"></p><div class="col"><button class="btn primary" id="mapClose" data-i18n="close">Kapat</button></div></div></div>
 
 <div id="dbg"></div>
 
@@ -1532,23 +1534,24 @@ window.addEventListener('error', e => { errors.push(String(e.message || e)); if 
 window.addEventListener('unhandledrejection', e => { errors.push('promise: ' + String(e.reason)); });
 
 /* ---------------------------------------------------------------- settings / save */
-const VERSION = '2.1', KEY_HIST = 'arena.hamsi.history';
+const VERSION = '2.2', KEY_HIST = 'arena.hamsi.history';
 const KEY_SET = 'arena.hamsi.settings', KEY_SAVE = 'arena.hamsi.save', KEY_BEST = 'arena.hamsi.best';
+const isQuiet = () => !!(FLAG.auto || (typeof G !== 'undefined' && G && G.auto) || (ARENA && ARENA.quiet));
 let IS_TOUCH = false;
 function detectTouch() {
-  IS_TOUCH = (matchMedia('(pointer:coarse)').matches) || innerWidth < 700;
+  IS_TOUCH = matchMedia('(pointer:coarse)').matches || ((matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0) && innerWidth < 700);
   document.body.classList.toggle('touch', IS_TOUCH);
 }
 const S = (() => {
-  const d = { master: 0.8, music: 0.6, sfx: 0.8, lang: (/^tr/i.test(navigator.language || '') ? 'tr' : 'en'), quality: matchMedia('(pointer:coarse)').matches ? 'low' : 'high' };
+  const d = { master: 0.8, music: 0.6, sfx: 0.8, musicOn: true, sfxOn: true, lang: (/^tr/i.test(navigator.language || '') ? 'tr' : 'en'), quality: matchMedia('(pointer:coarse)').matches ? 'low' : 'high' };
   try { Object.assign(d, JSON.parse(store.get(KEY_SET) || '{}')); } catch (e) { }
   if (d.lang !== 'tr' && d.lang !== 'en') d.lang = (/^tr/i.test(navigator.language || '') ? 'tr' : 'en'); // a stored unknown language falls back to the browser's
   if (FLAG.lang === 'en' || FLAG.lang === 'tr') d.lang = FLAG.lang;
   if (FLAG.low) d.quality = 'low';
-  d.musicOn = true; d.sfxOn = true;
+  d.musicOn = d.musicOn !== false; d.sfxOn = d.sfxOn !== false;
   return d;
 })();
-function saveSettings() { const { master, music, sfx, lang, quality } = S; store.set(KEY_SET, JSON.stringify({ master, music, sfx, lang, quality })); }
+function saveSettings() { if (isQuiet()) return; const { master, music, sfx, musicOn, sfxOn, lang, quality } = S; store.set(KEY_SET, JSON.stringify({ master, music, sfx, musicOn, sfxOn, lang, quality })); }
 
 /* ---------------------------------------------------------------- i18n */
 const L = {
@@ -1617,8 +1620,9 @@ const L = {
     daily_streak_v: '{s} gün (en iyi {b})', share: 'Paylaş', another: 'Başka oyun', a11y: 'Erişilebilirlik',
     share_day: 'Gün {d}: {kg} kg · satış {m}', share_daily: 'Günün Meydan Okuması {d} · seri {s}', share_end: '{r} · net değer {w} · {st}/3 yıldız',
     badge_reis: 'Limanın reisi', badge_3star: 'Üç yıldızlı sezon', badge_girgir: 'Gırgır sahibi', badge_first: 'İlk sürü', badge_storm: 'Fırtınadan sağ çıktın',
-    news_title: 'Yenilikler', hist_title: 'Son sezonlar', hist_none: 'Henüz bitmiş sezon yok.', ver_label: 'v{v} · {d}', ver_date: 'Kasım 2026', hist_reis: 'Reis', hist_bank: 'Banka', hist_day: 'Gün {d}',
-    news_1: 'Yeni: Yenilikler penceresi (bu pencere) ve son 8 sezonun kaydı.', news_2: 'Yeni rozetler: «İlk sürü» ve «Fırtınadan sağ çıktın».', news_3: 'Düzeltme: ana menüdeki bağlantı artık oyunlar sayfasına gidiyor.', news_4: 'Sayfa: Türkçe açıklama, paylaşım kartı ve 404 sayfası.',
+    news_title: 'Yenilikler', hist_title: 'Son sezonlar', hist_none: 'Henüz bitmiş sezon yok.', ver_label: 'v{v} · {d}', ver_date: 'Aralık 2026', hist_reis: 'Reis', hist_bank: 'Banka', hist_day: 'Gün {d}',
+    news_1: 'Düzeltme: 3D kamera oranı, uzun ağların çizimi ve düz ağın suda bırakılma/toplanma görünümü düzeltildi.', news_2: 'Kayıt: gün içi saat ve hedef artık korunuyor, sessiz ayarı hatırlanıyor ve otomatik test kipi kayıtları etkilemiyor.', news_3: 'Mobil ve erişilebilirlik: portre bildirim konumu, çoklu dokunma, yazı ölçeği ve modal ARIA/odak desteği iyileştirildi.', news_4: 'Performans: kalite değişiminde GPU bellek temizliği, sonar çizim akışı ve duraklatmada fırtına kontrolü iyileştirildi.',
+    aria_speed: 'Zaman hızı', aria_map: 'Harita', aria_pause: 'Duraklat', aria_sound: 'Ses aç/kapa', aria_lang: 'Dil değiştir', aria_gauges: 'Göstergeler', aria_gear: 'Av takımı değiştir', aria_up: 'Daha sığ', aria_dn: 'Daha derin',
   },
   en: {
     day: 'Day', time: 'Time', money: 'Cash', loan: 'Loan', goal: "Today's goal", sonar: 'Sonar', dock: 'Dock',
@@ -1685,8 +1689,9 @@ const L = {
     daily_streak_v: '{s} days (best {b})', share: 'Share', another: 'Another game', a11y: 'Accessibility',
     share_day: 'Day {d}: {kg} kg · sales {m}', share_daily: 'Daily challenge {d} · streak {s}', share_end: '{r} · net worth {w} · {st}/3 stars',
     badge_reis: 'Harbour chief', badge_3star: 'Three-star season', badge_girgir: 'Purse seiner owner', badge_first: 'First school', badge_storm: 'Storm survivor',
-    news_title: "What's new", hist_title: 'Recent seasons', hist_none: 'No finished season yet.', ver_label: 'v{v} · {d}', ver_date: 'Nov 2026', hist_reis: 'Reis', hist_bank: 'Bank', hist_day: 'Day {d}',
-    news_1: "New: this What's new window and a record of your last 8 seasons.", news_2: 'New badges: "First school" and "Storm survivor".', news_3: 'Fix: the title-screen link now goes to the games page.', news_4: 'Page: Turkish description, share card and a 404 page.',
+    news_title: "What's new", hist_title: 'Recent seasons', hist_none: 'No finished season yet.', ver_label: 'v{v} · {d}', ver_date: 'Dec 2026', hist_reis: 'Reis', hist_bank: 'Bank', hist_day: 'Day {d}',
+    news_1: 'Fix: 3D camera aspect/FOV, long net clipping, and straight gillnet soak/haul visuals.', news_2: 'Saves: intraday time and goal are preserved, mute state is remembered, and auto mode no longer overwrites player saves.', news_3: 'Mobile & accessibility: portrait toast placement, multi-touch pointer tracking, text scaling, and dialog ARIA/focus.', news_4: 'Performance: GPU cleanup on quality switch, throttled sonar redraw, and silenced storm flashes while paused.',
+    aria_speed: 'Time speed', aria_map: 'Map', aria_pause: 'Pause', aria_sound: 'Toggle sound', aria_lang: 'Switch language', aria_gauges: 'Gauges', aria_gear: 'Switch fishing gear', aria_up: 'Shallower', aria_dn: 'Deeper',
   },
 };
 function t(k, v) {
@@ -1705,6 +1710,8 @@ function applyLang() {
   document.querySelectorAll('.tabs .btn').forEach(b => { b.textContent = t({ market: 'market', upg: 'upgrades', boat: 'boat', yard: 'yard' }[b.dataset.tab]); });
   $('hTitle').textContent = t('harbor_title') + ' · ' + t('b_' + BC().id);
   $('bNetT').textContent = t('net_set');
+  const aMap = { bSpeed: 'aria_speed', bMap: 'aria_map', bPause: 'aria_pause', bSound: 'aria_sound', bLang: 'aria_lang', gChip: 'aria_gauges', bGear: 'aria_gear', bUp: 'aria_up', bDn: 'aria_dn' };
+  for (const id in aMap) { const el = $(id); if (el) el.setAttribute('aria-label', t(aMap[id])); }
   refreshBest(); if (typeof refreshUI === 'function') refreshUI(true);
 }
 
@@ -1853,7 +1860,9 @@ const Snd = (() => {
   }
   function sched() {
     if (!ctx || ctx.state !== 'running') return;
-    while (nextT < ctx.currentTime + 0.35) { play(step, nextT); nextT += EIGHTH; step++; }
+    if (nextT < ctx.currentTime - 0.5) nextT = ctx.currentTime + 0.05;
+    const audible = S.musicOn && S.music > 0 && S.master > 0;
+    while (nextT < ctx.currentTime + 0.35) { if (audible) play(step, nextT); nextT += EIGHTH; step++; }
   }
   function kem(f, t, dur, v) {
     const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.972, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
@@ -2452,13 +2461,24 @@ function freshRun() {
   G.daily = null; rand = Math.random;
 }
 function startDay() {
-  const loaded = !!G.flags.loaded; G.tmin = T0; G.plan = genWeather(G.day); G.flags = {}; G.wx.s = 0; updateWx(); refreshMarket(G.day > 1 && !loaded);
-  G.goal = pickGoal(); G.today = newToday(); G.net.phase = 'stowed'; stowNet();
+  const loaded = !!G.flags.loaded, ld = G.flags.loadedData || null;
+  G.tmin = (loaded && ld && typeof ld.tmin === 'number') ? clamp(ld.tmin, T0, T_LIMIT - 1) : T0;
+  G.plan = genWeather(G.day); G.flags = {}; G.wx.s = 0;
+  if (loaded && G.plan.storm) {
+    const hr = G.tmin / 60;
+    if (hr >= G.plan.warn) G.flags.warned = true;
+    if (hr >= G.plan.start) G.flags.stormOn = true;
+    if (hr >= G.plan.end && 1 - sstep(G.plan.end, G.plan.end + 1.2, hr) <= 0.05) G.flags.stormEnd = true;
+  }
+  updateWx(); refreshMarket(G.day > 1 && !loaded);
+  G.goal = (loaded && ld && ld.goal) ? Object.assign({}, ld.goal) : pickGoal();
+  G.today = (loaded && ld && ld.today) ? Object.assign(newToday(), ld.today, { catch: ld.today.catch.slice() }) : newToday();
+  G.net.phase = 'stowed'; stowNet();
   G.schools = []; G.seen = {}; G.nextId = 1; G.boat.x = DOCK.x; G.boat.z = DOCK.z; G.boat.h = 0; G.boat.v = 0; G.boat.thr = 0; G.boat.rud = 0; G.boat.yawr = 0; inp.thr = 0; inp.rud = 0;
   WAVE_AMP = G.wx.wave; G.boat.y = 0;
   // seed the sea with schools at dawn
   for (let i = 0; i < 6; i++) spawnSchool(); G.schoolTimer = 6;
-  G.mode = 'dock'; G.today.startMoney = G.money;
+  G.mode = 'dock'; if (!(loaded && ld && ld.today && typeof ld.today.startMoney === 'number')) G.today.startMoney = G.money;
   const tank = ST.tank(); G.fuel = Math.min(G.fuel, tank);
   saveRun(); openHarbor(true); refreshUI(true);
   toast(t('toast_start', { d: G.day }), 'info');
@@ -2525,8 +2545,8 @@ function netWorth() { return Math.round(G.money - G.loan + boatValue()); }
 
 /* ---------------------------------------------------------------- save / load */
 function saveRun() {
-  if (G.mode === 'menu' || G.mode === 'end' || G.daily) return; // a daily challenge never overwrites the season save
-  const o = { v: 2, day: G.day, money: G.money, loan: G.loan, boat: BC().id, up: G.up, fuel: G.fuel, hull: G.hull, ice: G.ice, hold: G.hold, demand: G.mk.demand, seed: G.seed, tot: G.tot, gear: G.gear || null };
+  if (isQuiet() || G.mode === 'menu' || G.mode === 'end' || G.daily) return; // a daily challenge or quiet/auto run never overwrites the season save
+  const o = { v: 2, day: G.day, tmin: G.tmin, money: G.money, loan: G.loan, boat: BC().id, up: G.up, fuel: G.fuel, hull: G.hull, ice: G.ice, hold: G.hold, demand: G.mk.demand, seed: G.seed, tot: G.tot, gear: G.gear || null, today: G.today || null, goal: G.goal || null };
   store.set(KEY_SAVE, JSON.stringify(o));
 }
 function hasSave() { try { const o = JSON.parse(store.get(KEY_SAVE) || 'null'); return !!(o && (o.v === 1 || o.v === 2) && o.day >= 1 && o.day <= DAYS); } catch (e) { return false; } }
@@ -2538,7 +2558,11 @@ function loadRun() {
     const bi = BOATS.findIndex(b => b.id === o.boat); G.boatClass = o.v === 1 ? 1 : Math.max(0, bi); setBoatVisual(); G.fuel = o.fuel; G.hull = o.hull; G.ice = o.ice;
     o.hold.forEach((h, i) => { G.hold[i].kg = h.kg; G.hold[i].fresh = h.fresh; G.hold[i].lidaki = !!h.lidaki; G.hold[i].lidKg = typeof h.lidKg === 'number' ? h.lidKg : (h.lidaki ? h.kg : 0); }); G.mk.demand = o.demand.slice(); G.seed = o.seed; G.stormDays = pickStormDays(G.seed); G.tot = o.tot || G.tot;
     G.gear = typeof o.gear === 'string' && GEARS[o.gear] ? o.gear : null;
-    G.flags = { loaded: true }; return true;
+    const loadedData = {};
+    if (typeof o.tmin === 'number' && isFinite(o.tmin) && o.tmin >= T0 && o.tmin <= T_LIMIT + 60) loadedData.tmin = o.tmin;
+    if (o.today && Array.isArray(o.today.catch) && o.today.catch.length === 4) loadedData.today = o.today;
+    if (o.goal && ['kg', 'sp', 'cash', 'fresh', 'ring'].includes(o.goal.type) && typeof o.goal.reward === 'number' && typeof o.goal.n === 'number' && o.goal.n > 0 && (o.goal.type !== 'sp' || (Number.isInteger(o.goal.sp) && o.goal.sp >= 0 && o.goal.sp < SPECIES.length)) && (o.goal.type !== 'ring' || typeof o.goal.g === 'number')) loadedData.goal = o.goal;
+    G.flags = { loaded: true, loadedData }; return true;
   } catch (e) { return false; }
 }
 function getBest() { try { return JSON.parse(store.get(KEY_BEST) || 'null'); } catch (e) { return null; } }
@@ -2613,7 +2637,8 @@ function setupShadows() {
 }
 function resize() {
   if (!renderer) return; const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, S.quality === 'low' ? 1 : 1.5));
-  renderer.setSize(w, h, false); if (FX) FX.setSize(w, h); arenaPerfAttach(); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 76 : 60; // portrait: wider so the horizon and the water around the boat fit camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); if (FX) FX.setSize(w, h); arenaPerfAttach(); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 76 : 60; // portrait: wider so the horizon and the water around the boat fit
+  camera.updateProjectionMatrix();
   detectTouch(); const bar = $('topbar'); if (bar) document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px');
 }
 
@@ -2665,7 +2690,9 @@ const starPts = (() => {
 const CLOUD_X = [[0.033, 0.165], [0.166, 0.305], [0.31, 0.417], [0.418, 0.543], [0.544, 0.668], [0.669, 0.818], [0.826, 0.968]];
 const CLOUD_MATS = [];
 const cloudMesh = (() => {
-  const grp = new THREE.Group(); grp.material = { color: new THREE.Color(1, 1, 1) }; const r = rng(5);
+  const grp = new THREE.Group(); grp.material = { color: new THREE.Color(1, 1, 1) };
+  if (FLAG.noassets) { scene.add(grp); return grp; }
+  const r = rng(5);
   const tex = new THREE.TextureLoader().load('assets/3d/bulut.webp');
   tex.colorSpace = THREE.SRGBColorSpace;
   CLOUD_X.forEach(([a, b]) => { const t = tex.clone(); t.repeat.set(b - a, 1); t.offset.set(a, 0); CLOUD_MATS.push(new THREE.SpriteMaterial({ map: t, fog: false, transparent: true, depthWrite: false })); });
@@ -2691,7 +2718,7 @@ const mistRings = [[1400, 150, 0.7, 0.004], [520, 70, 0.55, -0.007]].map(([rad, 
 });
 const mistBankMat = new THREE.SpriteMaterial({ map: SOFT, transparent: true, depthWrite: false, opacity: 0.28 });
 const mistBanks = [];
-function buildMistBanks() { const r = rng(31); for (let i = 0; i < 9; i++) { const z = -300 + i * 75 + r() * 30, sp = new THREE.Sprite(mistBankMat); sp.position.set(shoreX(z) - 22 - r() * 40, 18 + r() * 26, z); sp.scale.set(190 + r() * 110, 46 + r() * 20, 1); sp.userData.ph = r() * 6; WORLD.add(sp); mistBanks.push(sp); } }
+function buildMistBanks() { const r = rng(31); for (let i = 0; i < 9; i++) { const z = -300 + i * 75 + r() * 30, sp = new THREE.Sprite(mistBankMat); sp.position.set(shoreX(z) - 22 - r() * 40, 18 + r() * 26, z); sp.scale.set(190 + r() * 110, 46 + r() * 20, 1); sp.userData.ph = r() * 6; sp.userData.y0 = sp.position.y; WORLD.add(sp); mistBanks.push(sp); } }
 
 /* ---------- ocean */
 const OC = { size: 240, seg: 80 };
@@ -3109,9 +3136,13 @@ const gulls = Array.from({ length: GN }, (_, i) => ({ x: -30 + i * 3, y: 8, z: i
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _qw = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(0.55, 0.55, 0.55), _sl = new THREE.Vector3(0.55, 0.55, -0.55), _ax = new THREE.Vector3(1, 0, 0), _ay = new THREE.Vector3(0, 1, 0);
 let gullTarget = null, gullSoundT = 0;
 // stil-3d: the video's hamsi leaps beside the boat (menu, harbour, and while the net is hauled); visual clock only, no random
-const hamsiLeap = (() => { const t = new THREE.TextureLoader().load('assets/3d/hamsi_zipla.webp'); t.colorSpace = THREE.SRGBColorSpace;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); sp.scale.set(2.6, 1.62, 1); sp.visible = false; scene.add(sp); return sp; })();
+const hamsiLeap = (() => {
+  const t = FLAG.noassets ? null : new THREE.TextureLoader().load('assets/3d/hamsi_zipla.webp');
+  if (t) t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); sp.scale.set(2.6, 1.62, 1); sp.visible = false; scene.add(sp); return sp;
+})();
 function updateHamsiLeap() {
+  if (FLAG.noassets) { hamsiLeap.visible = false; return; }
   const b = G.boat, on = G.mode === 'menu' || G.mode === 'dock' || G.net.phase === 'haul'; const per = 2.8, ph = (VT % per) / 1.3; // 1.3 s arc, then a pause
   hamsiLeap.visible = on && ph < 1; if (!hamsiLeap.visible) return;
   const n = Math.floor(VT / per), side = n % 2 ? 1 : -1, a = b.h + side * (1.1 + 0.25 * (n % 3)), d = 7 + (n % 4);
@@ -3141,7 +3172,7 @@ function updateGulls(dt) {
 }
 
 /* ---------- net visuals */
-const MAXP = 240;
+const MAXP = 512;
 const netGeo = new THREE.BufferGeometry(); netGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXP * 2 * 3), 3));
 { const idx = []; for (let i = 0; i < MAXP - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } netGeo.setIndex(idx); }
 const netMesh = new THREE.Mesh(netGeo, new THREE.MeshBasicMaterial({ color: 0x1d6f6a, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); netMesh.frustumCulled = false; netMesh.visible = false; scene.add(netMesh);
@@ -3184,6 +3215,7 @@ const netTmp = [];
 function updateNet() {
   updateGearVis();
   const n = G.net, b = G.boat; if (n.phase === 'stowed' || !n.pts.length || (n.gear && GEARS[n.gear].kind === 'trawl')) { netMesh.visible = false; floats.count = 0; buoy.visible = false; return; }
+  const isGill = !!(n.gear && GEARS[n.gear].kind === 'gill');
   netMesh.visible = true; buoy.visible = true;
   const P = netGeo.attributes.position.array, depthVis = n.phase === 'haul' ? lerp(6, 2.4, clamp(n.ht / n.haulT, 0, 1)) : 6;
   const rawN = Math.min(n.pts.length, MAXP - 2);
@@ -3197,20 +3229,28 @@ function updateNet() {
       P[i * 6] = px; P[i * 6 + 1] = y; P[i * 6 + 2] = pz; P[i * 6 + 3] = px; P[i * 6 + 4] = y - depthVis; P[i * 6 + 5] = pz;
       _m.makeTranslation(px, y + 0.05 + Math.sin(VT * 3 + i * 0.7) * 0.05, pz); floats.setMatrixAt(i, _m);
     }
-    const p0 = n.pts[0], p0x = lerp(p0.x, tX, k), p0z = lerp(p0.z, tZ, k), y0 = waveH(p0x, p0z) + 0.1;
-    P[rawN * 6] = p0x; P[rawN * 6 + 1] = y0; P[rawN * 6 + 2] = p0z; P[rawN * 6 + 3] = p0x; P[rawN * 6 + 4] = y0 - depthVis; P[rawN * 6 + 5] = p0z;
-    _m.makeTranslation(p0x, y0 + 0.05 + Math.sin(VT * 3 + rawN * 0.7) * 0.05, p0z); floats.setMatrixAt(rawN, _m);
-    np = rawN + 1;
+    if (!isGill) {
+      const p0 = n.pts[0], p0x = lerp(p0.x, tX, k), p0z = lerp(p0.z, tZ, k), y0 = waveH(p0x, p0z) + 0.1;
+      P[rawN * 6] = p0x; P[rawN * 6 + 1] = y0; P[rawN * 6 + 2] = p0z; P[rawN * 6 + 3] = p0x; P[rawN * 6 + 4] = y0 - depthVis; P[rawN * 6 + 5] = p0z;
+      _m.makeTranslation(p0x, y0 + 0.05 + Math.sin(VT * 3 + rawN * 0.7) * 0.05, p0z); floats.setMatrixAt(rawN, _m);
+      np = rawN + 1;
+    } else {
+      np = rawN;
+    }
   } else {
     for (let i = 0; i < rawN; i++) {
       const p = n.pts[i], px = p.x, pz = p.z, y = waveH(px, pz) + 0.1;
       P[i * 6] = px; P[i * 6 + 1] = y; P[i * 6 + 2] = pz; P[i * 6 + 3] = px; P[i * 6 + 4] = y - depthVis; P[i * 6 + 5] = pz;
       _m.makeTranslation(px, y + 0.05 + Math.sin(VT * 3 + i * 0.7) * 0.05, pz); floats.setMatrixAt(i, _m);
     }
-    const bx = b.x - Math.cos(b.h) * 3.2, bz = b.z - Math.sin(b.h) * 3.2, by = waveH(bx, bz) + 0.1;
-    P[rawN * 6] = bx; P[rawN * 6 + 1] = by; P[rawN * 6 + 2] = bz; P[rawN * 6 + 3] = bx; P[rawN * 6 + 4] = by - depthVis; P[rawN * 6 + 5] = bz;
-    _m.makeTranslation(bx, by + 0.05 + Math.sin(VT * 3 + rawN * 0.7) * 0.05, bz); floats.setMatrixAt(rawN, _m);
-    np = rawN + 1;
+    if (n.phase === 'set') {
+      const bx = b.x - Math.cos(b.h) * 3.2, bz = b.z - Math.sin(b.h) * 3.2, by = waveH(bx, bz) + 0.1;
+      P[rawN * 6] = bx; P[rawN * 6 + 1] = by; P[rawN * 6 + 2] = bz; P[rawN * 6 + 3] = bx; P[rawN * 6 + 4] = by - depthVis; P[rawN * 6 + 5] = bz;
+      _m.makeTranslation(bx, by + 0.05 + Math.sin(VT * 3 + rawN * 0.7) * 0.05, bz); floats.setMatrixAt(rawN, _m);
+      np = rawN + 1;
+    } else {
+      np = rawN;
+    }
   }
   netGeo.attributes.position.needsUpdate = true; netGeo.setDrawRange(0, Math.max(0, (np - 1) * 6)); floats.count = np; floats.instanceMatrix.needsUpdate = true;
   const p0 = n.pts[0]; buoy.position.set(p0.x, waveH(p0.x, p0.z), p0.z); buoy.rotation.z = Math.sin(VT * 2) * 0.1;
@@ -3313,7 +3353,7 @@ function updateEnv(dt) {
     skyCtx.fillStyle = g; skyCtx.fillRect(0, 0, 2, 128); skyTex.needsUpdate = true;
   }
   { const base = Math.min(0.62, 0.18 + 0.4 * w.fogMorning + 0.2 * w.s); for (const m of mistRings) { m.position.set(camera.position.x, m.userData.h * 0.22, camera.position.z); m.material.color.copy(SKY.hor).lerp(SKY.tmp.setRGB(0.23, 0.3, 0.35), 0.35); m.material.opacity = m.userData.op * base; m.userData.tex.offset.x += m.userData.sp * dt; }
-    mistBankMat.color.copy(SKY.hor).lerp(SKY.tmp.setRGB(0.23, 0.3, 0.35), 0.3); mistBankMat.opacity = Math.min(0.32, 0.05 + 0.25 * w.fogMorning + 0.12 * w.s); for (const b of mistBanks) b.position.y += Math.sin(VT * 0.2 + b.userData.ph) * 0.004; }
+    mistBankMat.color.copy(SKY.hor).lerp(SKY.tmp.setRGB(0.23, 0.3, 0.35), 0.3); mistBankMat.opacity = Math.min(0.32, 0.05 + 0.25 * w.fogMorning + 0.12 * w.s); for (const b of mistBanks) b.position.y = b.userData.y0 + Math.sin(VT * 0.2 + b.userData.ph) * 1.2; }
   sky.position.copy(camera.position); sunSprite.position.copy(camera.position).addScaledVector(sd, 3000); sunSprite.material.opacity = (1 - over) * 0.8 * (1 - dark); sunSprite.visible = sunSprite.material.opacity > 0.03 && sd.y > 0.02;
   const ld = dark > 0.5 ? _sd.copy(SKY_MOON).normalize() : sd; // moonlight casts the shadows at night
   const b = G.boat; sun.position.set(b.x + ld.x * 90, ld.y * 90, b.z + ld.z * 90); sun.target.position.set(b.x, 0, b.z); sun.target.updateMatrixWorld();
@@ -3346,7 +3386,7 @@ function renderFrame(dt) {
   if (G.mode !== 'play' && !G.paused) { WAVE_T += dt; WAVE_AMP = G.wx.wave; boatWaves(dt); }
   updateCamera(dt); updateEnv(dt); updateOcean(camera.position.x, camera.position.z); placeBoat(dt); updateHamsiLeap(); updateGulls(dt); updateSeaLife(dt); updateNet(); updateParticles(dt); updatePing(dt);
   { const lens = $('lens'); if (lens) { const o = G.mode === 'menu' ? 0 : G.wx.rain * 0.85; if (lens._o !== o) { lens._o = o; lens.style.opacity = o.toFixed(2); } } }
-  if (G.wx.s > 0.6 && Math.random() < dt * 0.25) { if (!G.reduced) $('flash').style.opacity = 0.55; setTimeout(() => { $('flash').style.opacity = 0; }, 90); Snd.thunder(); }
+  if (G.mode === 'play' && !G.paused && !G.overlay && G.wx.s > 0.6 && Math.random() < dt * 0.25) { if (!G.reduced) $('flash').style.opacity = 0.55; setTimeout(() => { $('flash').style.opacity = 0; }, 90); Snd.thunder(); }
   if (FX) FX.render(); else renderer.render(scene, camera);
 }
 
@@ -3410,6 +3450,9 @@ function refreshUI(force) {
 /* ---------- sonar */
 const sonarC = $('sonarc'), sctx = sonarC.getContext('2d');
 const ff = document.createElement('canvas'); ff.width = 230; ff.height = 304; const fctx = ff.getContext('2d'); let ffT = 0;
+const sonarBgGrad = (() => { const g = sctx.createRadialGradient(176, 172, 10, 176, 172, 160); g.addColorStop(0, '#0d3a36'); g.addColorStop(1, '#06171b'); return g; })();
+const sonarSweepGrad = (() => { const g = sctx.createRadialGradient(0, 0, 0, 0, 0, 160); g.addColorStop(0, 'rgba(0,230,118,.0)'); g.addColorStop(1, 'rgba(0,230,118,.34)'); return g; })();
+const ffBgGrad = (() => { const g = fctx.createLinearGradient(0, 0, 0, ff.height); g.addColorStop(0, '#12504a'); g.addColorStop(1, '#051a1d'); return g; })();
 function ffInit() { fctx.fillStyle = '#0a2a2a'; fctx.fillRect(0, 0, ff.width, ff.height); }
 ffInit();
 const DEPTH_MAX = 60;
@@ -3420,7 +3463,7 @@ function drawSonar(dt) {
   const py = (x, z) => cy - ((x - b.x) * fx + (z - b.z) * fz) * sc;
   sctx.clearRect(0, 0, W, H);
   sctx.save(); sctx.beginPath(); sctx.arc(cx, cy, rad, 0, TAU); sctx.clip();
-  const g = sctx.createRadialGradient(cx, cy, 10, cx, cy, rad); g.addColorStop(0, '#0d3a36'); g.addColorStop(1, '#06171b'); sctx.fillStyle = g; sctx.fillRect(0, 0, W, H);
+  sctx.fillStyle = sonarBgGrad; sctx.fillRect(0, 0, W, H);
   // land
   sctx.beginPath(); let first = true; const N = 24;
   for (let i = 0; i <= N; i++) { const z = b.z - R * 1.2 + (2.4 * R) * i / N, x0 = px(shoreX(z), z), y0 = py(shoreX(z), z); if (first) { sctx.moveTo(x0, y0); first = false; } else sctx.lineTo(x0, y0); }
@@ -3434,8 +3477,7 @@ function drawSonar(dt) {
   sctx.beginPath(); sctx.moveTo(cx - rad, cy); sctx.lineTo(cx + rad, cy); sctx.moveTo(cx, cy - rad); sctx.lineTo(cx, cy + rad); sctx.stroke();
   // sweep
   const sw = (VT * 1.6) % TAU; sctx.save(); sctx.translate(cx, cy); sctx.rotate(sw - Math.PI / 2);
-  const sg = sctx.createLinearGradient(0, 0, 70, 0); sg.addColorStop(0, 'rgba(120,255,200,0)'); sg.addColorStop(1, 'rgba(120,255,200,.0)');
-  sctx.beginPath(); sctx.moveTo(0, 0); sctx.arc(0, 0, rad, -0.5, 0); sctx.closePath(); const rg = sctx.createRadialGradient(0, 0, 0, 0, 0, rad); rg.addColorStop(0, 'rgba(0,230,118,.0)'); rg.addColorStop(1, 'rgba(0,230,118,.34)'); sctx.fillStyle = rg; sctx.fill(); sctx.restore();
+  sctx.beginPath(); sctx.moveTo(0, 0); sctx.arc(0, 0, rad, -0.5, 0); sctx.closePath(); sctx.fillStyle = sonarSweepGrad; sctx.fill(); sctx.restore();
   // fish
   const cg = GEARS[curGear()], nd = G.net.phase === 'stowed' ? (cg.kind === 'gill' ? cg.band[1] : cg.kind === 'trawl' && cg.mid ? clamp(Math.round(ST.netDep() * 0.6), 6, 40) : ST.netDep()) : G.net.depth;
   for (const s of G.schools) {
@@ -3459,8 +3501,9 @@ function drawSonar(dt) {
     labels.push({ x: cx0, y: cy0, r, lbl: t('sp_' + SPECIES[c.sp].id) + tag + ' ' + t('depth', { d: Math.round(c.depth) }) + (G.up.sonar >= 1 ? ' ' + t('est', { k: Math.round(c.kg / 10) * 10 }) : '') });
   }
   sctx.restore();
-  sctx.font = '700 22px "Segoe UI",Arial,sans-serif'; sctx.textAlign = 'center';
-  for (const lb of labels) { const tw = sctx.measureText(lb.lbl).width, lx = clamp(lb.x, tw / 2 + 6, 2 * cx - tw / 2 - 6), ly = clamp(lb.y - lb.r - 11, 24, H - 8); sctx.fillStyle = 'rgba(5,20,30,.78)'; sctx.fillRect(lx - tw / 2 - 5, ly - 19, tw + 10, 26); sctx.fillStyle = '#fff'; sctx.fillText(lb.lbl, lx, ly); }
+  const lblSz = IS_TOUCH ? 26 : 22;
+  sctx.font = '700 ' + lblSz + 'px "Segoe UI",Arial,sans-serif'; sctx.textAlign = 'center';
+  for (const lb of labels) { const tw = sctx.measureText(lb.lbl).width, lx = clamp(lb.x, tw / 2 + 6, 2 * cx - tw / 2 - 6), ly = clamp(lb.y - lb.r - 11, lblSz + 2, H - 8); sctx.fillStyle = 'rgba(5,20,30,.82)'; sctx.fillRect(lx - tw / 2 - 5, ly - lblSz + 3, tw + 10, lblSz + 4); sctx.fillStyle = '#fff'; sctx.fillText(lb.lbl, lx, ly); }
   // harbour bearing
   { const dxh = DOCK.x - b.x, dzh = DOCK.z - b.z, dh = Math.hypot(dxh, dzh); const hx0 = px(DOCK.x, DOCK.z), hy0 = py(DOCK.x, DOCK.z); let ex = hx0, ey = hy0;
     if (dh > R * 0.92) { const a = Math.atan2(hy0 - cy, hx0 - cx); ex = cx + Math.cos(a) * (rad - 14); ey = cy + Math.sin(a) * (rad - 14); }
@@ -3472,7 +3515,7 @@ function drawSonar(dt) {
   ffT -= dt; const colW = 3;
   if (ffT <= 0 && G.mode === 'play') {
     ffT = 0.1; fctx.drawImage(ff, -colW, 0);
-    const h = ff.height, x = ff.width - colW; const gr = fctx.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#12504a'); gr.addColorStop(1, '#051a1d'); fctx.fillStyle = gr; fctx.fillRect(x, 0, colW, h);
+    const h = ff.height, x = ff.width - colW; fctx.fillStyle = ffBgGrad; fctx.fillRect(x, 0, colW, h);
     const sb = Math.min(DEPTH_MAX, seabed(b.x, b.z)); fctx.fillStyle = '#6b5a3c'; fctx.fillRect(x, sb / DEPTH_MAX * h, colW, h);
     fctx.fillStyle = '#a89468'; fctx.fillRect(x, sb / DEPTH_MAX * h, colW, 3);
     for (const s of G.schools) { const col = SPECIES[s.sp].col; for (const f of s.mem) { const d = Math.hypot(s.x + f.x - b.x, s.z + f.z - b.z); if (d < 20) { const y = clamp((s.dep + f.y) / DEPTH_MAX, 0, 1) * h; fctx.fillStyle = col; fctx.globalAlpha = 1 - d / 26; fctx.fillRect(x - 1, y - 2, colW + 1, 4); } } }
@@ -3551,7 +3594,7 @@ function renderHarbor() {
   $('hNote').textContent = hTab === 'market' ? t('note_market') : hTab === 'upg' ? t('note_up') : hTab === 'yard' ? t('note_yard', { m: money(LOAN_MAX) }) : t('note_boat');
   $('hTitle').textContent = t('harbor_title') + ' · ' + t('b_' + BC().id);
   $('hWait').classList.toggle('hidden', G.tmin >= T_DUSK - 30);
-  document.querySelectorAll('.tabs .btn').forEach(b => b.classList.toggle('sel', b.dataset.tab === hTab));
+  document.querySelectorAll('.tabs .btn').forEach(b => { const sel = b.dataset.tab === hTab; b.classList.toggle('sel', sel); b.setAttribute('aria-selected', sel ? 'true' : 'false'); });
   $('hSail').disabled = G.tmin >= T_LIMIT - 60;
   if (act && act !== '|') { const [a, r] = act.split('|'); const n = el.querySelector(`[data-act="${a}"]${r ? `[data-arg="${r}"]` : ''}:not([disabled])`); if (n) n.focus(); }
 }
@@ -3569,7 +3612,8 @@ function upDesc(k, lv) {
   const cd = t('d_crew_' + lv, { n: lv, s: U.haul[lv] });
   return (cd && cd !== 'd_crew_' + lv) ? cd : t('d_crew', { n: lv, s: U.haul[lv] });
 }
-function openHarbor(first) { if (first) hTab = 'market'; $('harbor').classList.add('show'); renderHarbor(); if (!first) toast(t('fish_market'), 'info'); Snd.chatter(); }
+function harborFocus() { ($('hSail').disabled ? $('hEnd') : $('hSail')).focus(); }
+function openHarbor(first) { if (first) hTab = 'market'; $('harbor').classList.add('show'); renderHarbor(); if (!first) toast(t('fish_market'), 'info'); Snd.chatter(); if (!G.auto) harborFocus(); }
 function closeHarbor() { $('harbor').classList.remove('show'); }
 $('hBody').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const a = b.dataset.act, r = b.dataset.arg;
@@ -3583,41 +3627,56 @@ $('hEnd').addEventListener('click', () => { Snd.click(); endDay('docked'); });
 $('hWait').addEventListener('click', () => { if (waitDusk()) { renderHarbor(); refreshUI(true); } });
 
 /* ---------- summary / ending */
-function showSummary() {
-  const s = G.sum; $('sumT').textContent = t('sum_title', { d: s.day });
+function renderSummary() {
+  const s = G.sum; if (!s) return; $('sumT').textContent = t('sum_title', { d: s.day });
   const kg = s.catch.reduce((a, b) => a + b, 0);
   const rows = [[t('sum_catch'), Math.round(kg) + ' kg'], [t('sum_sales'), '+' + money(s.sales), 'pos'], [t('sum_bonus'), s.bonus ? '+' + money(s.bonus) : '-', s.bonus ? 'pos' : ''], [t('sum_fuel'), '-' + money(s.fuel), 'neg'], [t('sum_interest'), '-' + money(s.interest), 'neg'], [t('sum_upkeep'), '-' + money(s.upkeep || 0), 'neg']];
   if (s.tow) rows.push([t('sum_tow'), '-' + money(s.tow), 'neg']);
-  rows.push([t('sum_goal'), s.goalText + ' · ' + (s.goalOk ? t('ok') : t('fail')), s.goalOk ? 'pos' : 'neg'], [t('sum_money'), money(s.money)], [t('sum_loan'), money(s.loan), s.loan > 0 ? 'neg' : 'pos']);
-  if (s.forecast) rows.push([t('sum_next'), t('sum_fc', { w: s.forecast })]);
+  rows.push([t('sum_goal'), (G.goal ? goalText() : s.goalText) + ' · ' + (s.goalOk ? t('ok') : t('fail')), s.goalOk ? 'pos' : 'neg'], [t('sum_money'), money(s.money)], [t('sum_loan'), money(s.loan), s.loan > 0 ? 'neg' : 'pos']);
+  if (s.forecast) rows.push([t('sum_next'), t('sum_fc', { w: wxLabel(genWeather(s.day + 1)) })]);
   if (s.daily) rows.push([t('daily_score'), money(s.sales), 'pos'], [t('daily_streak'), t('daily_streak_v', { s: s.daily.streak, b: s.daily.best }), 'pos']);
   $('sumBody').innerHTML = '<div class="kv">' + rows.map(r => `<span>${r[0]}</span><span class="${r[2] || ''}">${r[1]}</span>`).join('') + '</div>';
   if (s.daily) $('sumT').textContent = t('daily_title', { d: dayText(s.daily.last) });
   const lines = [t('share_day', { d: s.day, kg: Math.round(kg), m: money(s.sales) })]; if (s.daily) lines.unshift(t('share_daily', { d: dayText(s.daily.last), s: s.daily.streak }));
   G.share = { title: 'Hamsi', lines, url: ARENA_URL }; $('sumShare').classList.toggle('hidden', !ARENA);
-  $('sumNext').textContent = s.daily ? t('menu') : s.last ? t('finish') : t('nextday'); $('summary').classList.add('show'); bot.timer = 0.3; Snd.bell();
+  $('sumNext').textContent = s.daily ? t('menu') : s.last ? t('finish') : t('nextday');
+}
+function showSummary() {
+  renderSummary(); $('summary').classList.add('show'); bot.timer = 0.3; Snd.bell(); if (!G.auto) $('sumNext').focus();
 }
 function getHist() { try { const h = JSON.parse(store.get(KEY_HIST) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
-function pushHistory(r) { if (FLAG.auto || G.auto) return; const h = getHist(); h.unshift(r); store.set(KEY_HIST, JSON.stringify(h.slice(0, 8))); }
-function openNews() {
+function pushHistory(r) { if (isQuiet()) return; const h = getHist(); h.unshift(r); store.set(KEY_HIST, JSON.stringify(h.slice(0, 8))); }
+function renderNews() {
   $('newsVer').textContent = t('ver_label', { v: VERSION, d: t('ver_date') });
   $('newsList').innerHTML = [1, 2, 3, 4].map(i => '<li>' + t('news_' + i) + '</li>').join('');
   const h = getHist(); $('histBody').innerHTML = h.length ? h.map(r => `<span>${r.reis ? t('hist_reis') : t('hist_bank')}</span><span>${'★'.repeat(r.stars | 0)}</span><span class="${r.worth >= 0 ? 'pos' : 'neg'}">${money(r.worth)}</span><span>${t('hist_day', { d: r.day })}</span>`).join('') : `<span style="grid-column:1/-1">${t('hist_none')}</span>`;
-  $('news').classList.add('show'); G.overlay = 'news'; $('newsClose').focus();
+}
+function openNews() {
+  renderNews(); $('news').classList.add('show'); G.overlay = 'news'; $('newsClose').focus();
 }
 function closeNews() { $('news').classList.remove('show'); if (G.overlay === 'news') G.overlay = null; $('tNews').focus(); }
-function showEnding() {
-  $('summary').classList.remove('show'); const reis = G.loan <= 0, worth = netWorth(); G.mode = 'end';
-  const stars = reis ? (worth >= 300000 ? 3 : worth >= 150000 ? 2 : 1) : 0; // worth includes the boat (trade-in value)
-  G.result = { reis, worth, stars };
-  const prev = getBest(); const rec = !prev || (reis && !prev.reis) || (reis === prev.reis && worth > prev.worth); if (rec) store.set(KEY_BEST, JSON.stringify({ reis, worth, stars, day: G.day }));
-  store.del(KEY_SAVE); pushHistory({ reis, worth: Math.round(worth), stars, day: G.day });
+function renderEnding() {
+  const r = G.result; if (!r) return;
+  const { reis, worth, stars, rec } = r;
   $('endT').textContent = reis ? t('end_reis') : t('end_bank'); $('endSub').textContent = reis ? t('end_sub_reis') : t('end_sub_bank');
   $('endStars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < stars ? 'on' : ''}"><use href="#i-star"/></svg>`).join('');
   $('endBody').innerHTML = `<div class="kv"><span>${t('end_worth')}</span><span class="${worth >= 0 ? 'pos' : 'neg'}">${money(worth)}</span><span>${t('end_money')}</span><span>${money(G.money)}</span><span>${t('end_loan')}</span><span class="${G.loan > 0 ? 'neg' : 'pos'}">${money(G.loan)}</span><span>${t('end_boat')}</span><span>${money(boatValue())}</span><span>${t('end_kg')}</span><span>${Math.round(G.tot.catch)} kg</span><span>${t('end_days')}</span><span>${G.tot.storms}</span></div>${rec ? `<p class="rec">${t('end_best')}</p>` : ''}`;
   G.share = { title: 'Hamsi', lines: [t('share_end', { r: reis ? t('end_reis') : t('end_bank'), w: money(worth), st: stars })], url: ARENA_URL };
+}
+function showEnding() {
+  $('summary').classList.remove('show'); const reis = G.loan <= 0, worth = netWorth(); G.mode = 'end';
+  const stars = reis ? (worth >= 300000 ? 3 : worth >= 150000 ? 2 : 1) : 0; // worth includes the boat (trade-in value)
+  const prev = getBest(); const rec = !prev || (reis && !prev.reis) || (reis === prev.reis && worth > prev.worth);
+  G.result = { reis, worth, stars, rec: !isQuiet() && rec };
+  if (!isQuiet()) {
+    if (rec) store.set(KEY_BEST, JSON.stringify({ reis, worth, stars, day: G.day }));
+    store.del(KEY_SAVE);
+  }
+  pushHistory({ reis, worth: Math.round(worth), stars, day: G.day });
+  renderEnding();
   if (reis) arenaAward('hamsi-reis', 'badge_reis'); if (stars === 3) arenaAward('hamsi-3star', 'badge_3star');
   $('ending').classList.toggle('lost', !reis); $('ending').classList.add('show'); Snd.bell(); refreshBest(); refreshUI(true);
+  if (!G.auto) $('endAgain').focus();
 }
 function refreshBest() {
   const b = getBest(); $('tBest').textContent = b ? t('best', { r: b.reis ? t('rank2') : t('rank1'), s: money(b.worth) }) : t('nobest');
@@ -3654,20 +3713,28 @@ function startDaily() {
 function dayText(k) { return `${k % 100}.${Math.floor(k / 100) % 100}.${Math.floor(k / 10000)}`; }
 function arenaAward(id, key) { if (ARENA && !G.auto) ARENA.award(id, t(key)); }
 let settingsFrom = 'title';
-function openSettings(from) { settingsFrom = from; $('pause').classList.remove('show'); $('settings').classList.add('show'); G.overlay = 'settings'; syncSettings(); }
-function closeSettings() { $('settings').classList.remove('show'); G.overlay = null; if (settingsFrom === 'pause') $('pause').classList.add('show'); saveSettings(); }
+function openSettings(from) { settingsFrom = from; $('pause').classList.remove('show'); $('settings').classList.add('show'); G.overlay = 'settings'; syncSettings(); if (!G.auto) $('vMaster').focus(); }
+function closeSettings() { $('settings').classList.remove('show'); G.overlay = settingsFrom === 'pause' ? 'pause' : null; if (settingsFrom === 'pause') { $('pause').classList.add('show'); if (!G.auto) $('pSet').focus(); } else if (!G.auto) $('tSet').focus(); saveSettings(); }
 function syncSettings() { $('vMaster').value = S.master * 100; $('vMusic').value = S.music * 100; $('vSfx').value = S.sfx * 100; $('oMaster').textContent = Math.round(S.master * 100); $('oMusic').textContent = Math.round(S.music * 100); $('oSfx').textContent = Math.round(S.sfx * 100); applyLang(); }
 function setPause(on) {
   if (G.mode === 'menu' || G.mode === 'end' || G.mode === 'summary') return; if (G.overlay && G.overlay !== 'pause') return;
   G.paused = on; G.overlay = on ? 'pause' : null; $('pause').classList.toggle('show', on);
+  if (!G.auto) { if (on) $('pResume').focus(); else if ($('harbor').classList.contains('show')) harborFocus(); else $('bPause').focus(); }
 }
 function toggleMap() {
   if (G.mode !== 'play' && G.mode !== 'dock') return; if (G.paused && G.overlay !== 'map') return;
-  const on = !$('mapscr').classList.contains('show'); $('mapscr').classList.toggle('show', on); G.overlay = on ? 'map' : null; G.paused = on; $('mapNote').textContent = t('map_note'); if (on) drawMap(); Snd.click();
+  const on = !$('mapscr').classList.contains('show'); $('mapscr').classList.toggle('show', on); G.overlay = on ? 'map' : null; G.paused = on; $('mapNote').textContent = t('map_note'); if (on) { drawMap(); if (!G.auto) $('mapClose').focus(); } else if (!G.auto) { if ($('harbor').classList.contains('show')) harborFocus(); else $('bMap').focus(); } Snd.click();
 }
-function toggleLang() { S.lang = S.lang === 'tr' ? 'en' : 'tr'; saveSettings(); applyLang(); if ($('harbor').classList.contains('show')) renderHarbor(); if (G.sum && $('summary').classList.contains('show')) showSummary(); Snd.click(); }
-function toggleMusic() { S.musicOn = !S.musicOn; Snd.vol(); toast(t('musict') + ': ' + (S.musicOn ? t('on') : t('off')), 'info'); refreshUI(true); }
-function toggleSfx() { S.sfxOn = !S.sfxOn; Snd.vol(); toast(t('sfxt') + ': ' + (S.sfxOn ? t('on') : t('off')), 'info'); refreshUI(true); }
+function refreshLangScreens() {
+  if ($('harbor').classList.contains('show')) renderHarbor();
+  if (G.sum && $('summary').classList.contains('show')) renderSummary();
+  if (G.result && $('ending').classList.contains('show')) renderEnding();
+  if ($('news').classList.contains('show')) renderNews();
+  if ($('mapscr').classList.contains('show')) { $('mapNote').textContent = t('map_note'); drawMap(); }
+}
+function toggleLang() { S.lang = S.lang === 'tr' ? 'en' : 'tr'; saveSettings(); applyLang(); refreshLangScreens(); Snd.click(); }
+function toggleMusic() { S.musicOn = !S.musicOn; saveSettings(); Snd.vol(); toast(t('musict') + ': ' + (S.musicOn ? t('on') : t('off')), 'info'); refreshUI(true); }
+function toggleSfx() { S.sfxOn = !S.sfxOn; saveSettings(); Snd.vol(); toast(t('sfxt') + ': ' + (S.sfxOn ? t('on') : t('off')), 'info'); refreshUI(true); }
 function cycleSpeed() { G.scale = G.scale === 1 ? 2 : G.scale === 2 ? 4 : 1; toast(t('fast') + ': x' + G.scale, 'info'); refreshUI(true); }
 function netAction() {
   if (G.mode !== 'play' || G.paused || G.overlay) return; if (canDock()) { dockNow(); return; }
@@ -3691,7 +3758,7 @@ if (ARENA) {
   G.reduced = !!ARENA.settings.reducedMotion;
   const others = ARENA.games.filter(g => g !== 'hamsi'); $('endOther').href = 'https://furkiozknn.github.io/' + others[Math.floor(Date.now() / 86400000) % others.length] + '/';
 } else for (const id of ['setA11y', 'endShare', 'endOther']) $(id).classList.add('hidden');
-$('bLang').addEventListener('click', toggleLang); $('bSound').addEventListener('click', () => { const on = !(S.musicOn || S.sfxOn); S.musicOn = S.sfxOn = on; Snd.vol(); refreshUI(true); });
+$('bLang').addEventListener('click', toggleLang); $('bSound').addEventListener('click', () => { const on = !(S.musicOn || S.sfxOn); S.musicOn = S.sfxOn = on; saveSettings(); Snd.vol(); refreshUI(true); });
 $('bSpeed').addEventListener('click', cycleSpeed); $('bMap').addEventListener('click', toggleMap); $('bPause').addEventListener('click', () => setPause(true));
 $('bNet').addEventListener('click', () => { Snd.click(); netAction(); });
 { // mobile gauge chip: tap opens the gauges, 4 s without a touch on them closes them again
@@ -3701,18 +3768,30 @@ $('bNet').addEventListener('click', () => { Snd.click(); netAction(); });
   $('gauges').addEventListener('pointerdown', () => { if (document.body.classList.contains('gOpen')) zaman(); });
 }
 $('bGear').addEventListener('click', () => { Snd.click(); cycleGear(); }); $('bUp').addEventListener('click', () => trawlDepth(-3)); $('bDn').addEventListener('click', () => trawlDepth(3)); $('bDock').addEventListener('click', () => { dockNow(); });
-$('pResume').addEventListener('click', () => setPause(false)); $('pRestart').addEventListener('click', () => { setPause(false); hideAll(); if (G.daily) { startDaily(); return; } store.del(KEY_SAVE); startNewGame(); }); // a daily restarts the daily, the season save stays
+$('pResume').addEventListener('click', () => setPause(false)); $('pRestart').addEventListener('click', () => { setPause(false); hideAll(); if (G.daily) { startDaily(); return; } if (!isQuiet()) store.del(KEY_SAVE); startNewGame(); }); // a daily restarts the daily, the season save stays
 $('pSet').addEventListener('click', () => openSettings('pause')); $('pMenu').addEventListener('click', () => { toTitle(); });
 $('setBack').addEventListener('click', closeSettings); $('tNews').addEventListener('click', () => { Snd.click(); openNews(); }); $('newsClose').addEventListener('click', closeNews); $('mapClose').addEventListener('click', toggleMap);
 $('endAgain').addEventListener('click', () => afterBreak(() => { hideAll(); startNewGame(); })); $('endMenu').addEventListener('click', () => afterBreak(toTitle));
 const bindRange = (id, key) => $(id).addEventListener('input', e => { S[key] = e.target.value / 100; Snd.vol(); syncSettings(); saveSettings(); });
 bindRange('vMaster', 'master'); bindRange('vMusic', 'music'); bindRange('vSfx', 'sfx');
-$('sTR').addEventListener('click', () => { S.lang = 'tr'; saveSettings(); applyLang(); }); $('sEN').addEventListener('click', () => { S.lang = 'en'; saveSettings(); applyLang(); });
+$('sTR').addEventListener('click', () => { S.lang = 'tr'; saveSettings(); applyLang(); refreshLangScreens(); }); $('sEN').addEventListener('click', () => { S.lang = 'en'; saveSettings(); applyLang(); refreshLangScreens(); });
 $('sLow').addEventListener('click', () => { S.quality = 'low'; saveSettings(); qualityChanged(); }); $('sHigh').addEventListener('click', () => { S.quality = 'high'; saveSettings(); qualityChanged(); });
 $('sFull').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { } });
-function qualityChanged() { applyLang(); setupShadows(); resize(); if (headlands) headlands.visible = S.quality !== 'low'; for (const P of [foam, spray]) if (P) { scene.remove(P.m); P.m.geometry.dispose(); } if (rainP) scene.remove(rainP); initParticles(); }
+function qualityChanged() { applyLang(); setupShadows(); resize(); if (headlands) headlands.visible = S.quality !== 'low'; for (const P of [foam, spray]) if (P) { scene.remove(P.m); P.m.geometry.dispose(); P.m.material.dispose(); } if (rainP) { scene.remove(rainP); rainP.geometry.dispose(); rainP.material.dispose(); } initParticles(); }
 
 addEventListener('keydown', e => {
+  if (e.key === 'Tab' && !document.querySelector('.arena-modal')) {
+    const dlgs = [...document.querySelectorAll('.screen.show[role="dialog"]')];
+    const dlg = dlgs[dlgs.length - 1];
+    if (dlg) {
+      const f = [...dlg.querySelectorAll('button:not([disabled]):not(.hidden),input:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+      if (f.length) {
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); return; }
+        if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); return; }
+      }
+    }
+  }
   if (e.repeat && (e.code === 'Space' || e.code === 'KeyM' || e.code === 'KeyP')) { e.preventDefault(); return; }
   const k = e.code; const playing = G.mode === 'play' && !G.paused && !G.overlay;
   if (k === 'KeyW' || k === 'ArrowUp') { inp.kU = true; if (playing) e.preventDefault(); }
@@ -3731,19 +3810,22 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = e.code; if (k === 'KeyW' || k === 'ArrowUp') inp.kU = false; else if (k === 'KeyS' || k === 'ArrowDown') inp.kD = false; else if (k === 'KeyA' || k === 'ArrowLeft') inp.kL = false; else if (k === 'KeyD' || k === 'ArrowRight') inp.kR = false; });
 addEventListener('blur', () => { inp.kU = inp.kD = inp.kL = inp.kR = false; });
 // camera drag + wheel
-canvas.addEventListener('pointerdown', e => { cam.drag = true; cam.idle = 0; cam.lx = e.clientX; cam.ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => { if (!cam.drag) return; cam.yaw -= (e.clientX - cam.lx) * 0.006; cam.pitch = clamp(cam.pitch + (e.clientY - cam.ly) * 0.004, 0.06, 1.15); cam.lx = e.clientX; cam.ly = e.clientY; });
-const endDrag = () => { cam.drag = false; cam.idle = 0; }; canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerdown', e => { if (cam.pid !== null && cam.pid !== undefined) return; cam.pid = e.pointerId; cam.drag = true; cam.idle = 0; cam.lx = e.clientX; cam.ly = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (er) { } });
+canvas.addEventListener('pointermove', e => { if (!cam.drag || e.pointerId !== cam.pid) return; cam.yaw -= (e.clientX - cam.lx) * 0.006; cam.pitch = clamp(cam.pitch + (e.clientY - cam.ly) * 0.004, 0.06, 1.15); cam.lx = e.clientX; cam.ly = e.clientY; });
+const endDrag = e => { if (e && e.pointerId !== cam.pid) return; cam.pid = null; cam.drag = false; cam.idle = 0; }; canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag); canvas.addEventListener('lostpointercapture', endDrag);
 canvas.addEventListener('wheel', e => { cam.dist = clamp(cam.dist + e.deltaY * 0.03, 18, 70); e.preventDefault(); }, { passive: false });
 // touch: throttle lever + rudder wheel
 (function touchControls() {
   const thr = $('tThr'), knob = thr.querySelector('i'), wheel = $('tWheel'), ws = $('wheelSvg');
+  let thrPid = null, wheelPid = null;
   const setLever = y => { const r = thr.getBoundingClientRect(); const f = clamp((y - r.top - 22) / (r.height - 44), 0, 1); let v = lerp(1, -0.35, f); if (Math.abs(v) < 0.06) v = 0; inp.thr = v; };
-  thr.addEventListener('pointerdown', e => { thr.setPointerCapture(e.pointerId); setLever(e.clientY); thr._d = true; }); thr.addEventListener('pointermove', e => { if (thr._d) setLever(e.clientY); });
-  const up = () => { thr._d = false; }; thr.addEventListener('pointerup', up); thr.addEventListener('pointercancel', up);
+  thr.addEventListener('pointerdown', e => { if (thrPid !== null) return; thrPid = e.pointerId; try { thr.setPointerCapture(e.pointerId); } catch (er) { } setLever(e.clientY); });
+  thr.addEventListener('pointermove', e => { if (e.pointerId === thrPid) setLever(e.clientY); });
+  const up = e => { if (e.pointerId === thrPid) thrPid = null; }; thr.addEventListener('pointerup', up); thr.addEventListener('pointercancel', up); thr.addEventListener('lostpointercapture', up);
   const setWheel = e => { const r = wheel.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); let a = Math.atan2(dx, -dy); a = clamp(a, -1.3, 1.3); inp.touchRud = clamp(a / 1.0, -1, 1); ws.style.transform = `rotate(${a}rad)`; };
-  wheel.addEventListener('pointerdown', e => { wheel.setPointerCapture(e.pointerId); wheel._d = true; setWheel(e); }); wheel.addEventListener('pointermove', e => { if (wheel._d) setWheel(e); });
-  const wu = () => { wheel._d = false; inp.touchRud = null; ws.style.transform = ''; }; wheel.addEventListener('pointerup', wu); wheel.addEventListener('pointercancel', wu);
+  wheel.addEventListener('pointerdown', e => { if (wheelPid !== null) return; wheelPid = e.pointerId; try { wheel.setPointerCapture(e.pointerId); } catch (er) { } setWheel(e); });
+  wheel.addEventListener('pointermove', e => { if (e.pointerId === wheelPid) setWheel(e); });
+  const wu = e => { if (e.pointerId !== wheelPid) return; wheelPid = null; inp.touchRud = null; ws.style.transform = ''; }; wheel.addEventListener('pointerup', wu); wheel.addEventListener('pointercancel', wu); wheel.addEventListener('lostpointercapture', wu);
   window.__syncLever = () => { const f = (1 - inp.thr) / 1.35; knob.style.top = (22 + f * (thr.clientHeight - 44)) + 'px'; };
 })();
 document.addEventListener('visibilitychange', () => { if (document.hidden) Snd.suspend(); else Snd.resume(); });
@@ -3866,7 +3948,7 @@ function botTick(dt) {
 /* ======================================================================================================
    MAIN LOOP, DEBUG, INIT
    ====================================================================================================== */
-let last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 60, hudT = 0;
+let last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 60, hudT = 0, sonarAcc = 1;
 const dbg = $('dbg');
 function dbgShow() { if (FLAG.debug) dbg.style.display = 'block'; }
 function dbgUpdate() {
@@ -3883,7 +3965,7 @@ function frame(now) {
     Snd.update(dt, { running: G.mode === 'play' && !G.paused, thr: G.boat.thr, fuel: G.fuel, wave: G.wx.wave, wind: G.wx.wind });
   } else Snd.update(dt, { running: false, thr: 0, fuel: 1, wave: 0.8, wind: 3 });
   if (G.mode === 'play' && G.boat.roll && Math.abs(G.boat.roll) > 0.16 && Math.random() < dt * 1.2) Snd.creak();
-  if ((G.mode === 'play' || G.mode === 'dock') && !G.overlay) { drawSonar(dt); }
+  if ((G.mode === 'play' || G.mode === 'dock') && !G.overlay) { sonarAcc += dt; if (sonarAcc >= 0.033) { drawSonar(sonarAcc); sonarAcc = 0; } }
   renderFrame(dt);
 }
 // fast-forward without rendering (tests)
