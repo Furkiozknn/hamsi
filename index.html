@@ -1468,6 +1468,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
     <label data-i18n="language">Dil</label><div class="seg"><button class="btn" id="sTR">Türkçe</button><button class="btn" id="sEN">English</button></div>
     <label data-i18n="quality">Kalite</label><div class="seg"><button class="btn" id="sLow" data-i18n="low">Düşük</button><button class="btn" id="sHigh" data-i18n="high">Yüksek</button></div>
     <label data-i18n="tips_label">İpuçları</label><div class="seg"><button class="btn" id="sTipOn" data-i18n="tips_on">Açık</button><button class="btn" id="sTipOff" data-i18n="tips_off">Kapalı</button></div>
+    <label data-i18n="shapes_label">Sürü şekilleri</label><div class="seg"><button class="btn" id="sShpOn" data-i18n="tips_on">Açık</button><button class="btn" id="sShpOff" data-i18n="tips_off">Kapalı</button></div>
     <label data-i18n="screen">Ekran</label><div class="seg"><button class="btn" id="sFull"><svg class="ic"><use href="#i-full"/></svg><span data-i18n="fullscreen">Tam ekran</span></button></div>
   </div>
   <div class="col"><button class="btn" id="setA11y" data-i18n="a11y">Erişilebilirlik</button><button class="btn primary" id="setBack" data-i18n="back">Geri</button></div></div></div>
@@ -1536,7 +1537,7 @@ window.addEventListener('error', e => { errors.push(String(e.message || e)); if 
 window.addEventListener('unhandledrejection', e => { errors.push('promise: ' + String(e.reason)); });
 
 /* ---------------------------------------------------------------- settings / save */
-const VERSION = '2.3', KEY_HIST = 'arena.hamsi.history', KEY_REC = 'arena.hamsi.records', KEY_TIPS = 'arena.hamsi.tips';
+const VERSION = '2.4', KEY_HIST = 'arena.hamsi.history', KEY_REC = 'arena.hamsi.records', KEY_TIPS = 'arena.hamsi.tips', KEY_SHAPES = 'arena.hamsi.shapes';
 const KEY_SET = 'arena.hamsi.settings', KEY_SAVE = 'arena.hamsi.save', KEY_BEST = 'arena.hamsi.best';
 const isQuiet = () => !!(FLAG.auto || (typeof G !== 'undefined' && G && G.auto) || (ARENA && ARENA.quiet));
 let IS_TOUCH = false;
@@ -1554,6 +1555,19 @@ const S = (() => {
   return d;
 })();
 function saveSettings() { if (isQuiet()) return; const { master, music, sfx, musicOn, sfxOn, lang, quality } = S; store.set(KEY_SET, JSON.stringify({ master, music, sfx, musicOn, sfxOn, lang, quality })); }
+
+/* colour-independent school markers (arena.hamsi.shapes, default off): sonar blips, map dots and legend get a per-species shape
+   (hamsi circle, istavrit square, palamut triangle, lüfer diamond) and contact rings a per-species dash pattern. Drawing only. */
+let SHAPES = store.get(KEY_SHAPES) === '1';
+const SHAPE_DASH = [[6, 5], [2, 4], [11, 4], [11, 3, 2, 3]];
+function shapeMark(c, k, x, y, r) { // fills the species shape and leaves its path open for an optional stroke
+  c.beginPath();
+  if (k === 1) c.rect(x - r, y - r, 2 * r, 2 * r);
+  else if (k === 2) { c.moveTo(x, y - r * 1.25); c.lineTo(x + r * 1.15, y + r * 0.9); c.lineTo(x - r * 1.15, y + r * 0.9); c.closePath(); }
+  else if (k === 3) { c.moveTo(x, y - r * 1.35); c.lineTo(x + r * 1.35, y); c.lineTo(x, y + r * 1.35); c.lineTo(x - r * 1.35, y); c.closePath(); }
+  else c.arc(x, y, r, 0, TAU);
+  c.fill();
+}
 
 /* ---------------------------------------------------------------- i18n */
 const L = {
@@ -1623,9 +1637,9 @@ const L = {
     share_day: 'Gün {d}: {kg} kg · satış {m}', share_daily: 'Günün Meydan Okuması {d} · seri {s}', share_end: '{r} · net değer {w} · {st}/3 yıldız',
     badge_reis: 'Limanın reisi', badge_3star: 'Üç yıldızlı sezon', badge_girgir: 'Gırgır sahibi', badge_first: 'İlk sürü', badge_storm: 'Fırtınadan sağ çıktın',
     news_title: 'Yenilikler', hist_title: 'Son sezonlar', hist_none: 'Henüz bitmiş sezon yok.', ver_label: 'v{v} · {d}', ver_date: 'Aralık 2026', hist_reis: 'Reis', hist_bank: 'Banka', hist_day: 'Gün {d}',
-    news_1: 'Kişisel rekorlar: en büyük çekim, günlük en iyi av ve satış, en uzun temiz seri artık kaydediliyor; bu pencerede görünür, kırdığında bildirim gelir.', news_2: 'Temiz çekim geri bildirimi: halkayı iyi kapattığında "Temiz kapanış" bildirimi ve seri sayacı çıkar (puanlama değişmedi).', news_3: 'İlk dakika ipuçları: sonar, sürüye yaklaşma ve satış için bir kez gösterilen kısa ipuçları; Ayarlar\'dan kapatılabilir.', news_4: 'Önceki sürüm: kamera, kayıt, mobil ve erişilebilirlik düzeltmeleri (v2.2).',
+    news_1: 'Kişisel rekorlar: en büyük çekim, günlük en iyi av ve satış, en uzun temiz seri artık kaydediliyor; bu pencerede görünür, kırdığında bildirim gelir.', news_2: 'Çekim sonrası geri bildirim: ağ iyi kapanmadıysa kaçan balık sayısı gösterilir ve ilk seferde kısa bir teknik ipucu çıkar (puanlama değişmedi).', news_3: 'Sürü şekilleri: Ayarlar\'dan açılırsa sonarda ve haritada türler renge ek olarak şekille ayrılır (renk körleri için).', news_4: 'Önceki sürüm: temiz çekim serisi ve ilk dakika ipuçları (v2.3).',
     tip_sonar: 'İpucu: sonardaki parlayan benekler balık sürüsüdür. Birine doğru yönel.', tip_near: 'Sürüye yaklaştın: Boşluk ile ağı at ve sürünün çevresinde daire çiz.', tip_nearTouch: 'Sürüye yaklaştın: Ağ düğmesine bas ve sürünün çevresinde daire çiz.', tip_sell: 'Ambarda balık var: limana dönüp sat, balık zamanla tazeliğini yitirir.',
-    tips_label: 'İpuçları', tips_on: 'Açık', tips_off: 'Kapalı', haul_clean: 'Temiz kapanış!', haul_streak: 'Temiz çekim serisi ×{n}',
+    tips_label: 'İpuçları', tips_on: 'Açık', tips_off: 'Kapalı', shapes_label: 'Sürü şekilleri', haul_esc: 'Açıklıktan kaçan balık: {n}', haul_deep: 'Ağın derinliğinin altında kalan balık: {n}', haul_miss: 'Çok az balık çevrildi', tip_ringLead: 'Sürü hareket eder: ağı sürünün biraz önüne at ve sürünün tamamını saran geniş bir daire çiz.', tip_ringClose: 'Çemberi kapat: ağın ucunu başlangıç noktasına yaklaştır. Açıklık ne kadar küçükse o kadar az balık kaçar.', tip_ringDeep: 'Balık ağın derinliğinden aşağıda: sonardaki sarı kesik çizgi ağın derinliğidir, sürü ondan sığdaysa ağa girer.', haul_clean: 'Temiz kapanış!', haul_streak: 'Temiz çekim serisi ×{n}',
     rec_title: 'Kişisel rekorlar', rec_bestHaul: 'En büyük çekim', rec_bestDayKg: 'Bir günde en çok av', rec_bestDaySales: 'Bir günde en çok satış', rec_bestStreak: 'En uzun temiz seri', rec_hauls: 'Toplam çekim', rec_kg: 'Toplam av', rec_none: 'Henüz rekor yok.', toast_rec: 'Yeni rekor: {r} · {v}', sum_rec: 'Yeni rekor',
     aria_speed: 'Zaman hızı', aria_map: 'Harita', aria_pause: 'Duraklat', aria_sound: 'Ses aç/kapa', aria_lang: 'Dil değiştir', aria_gauges: 'Göstergeler', aria_gear: 'Av takımı değiştir', aria_up: 'Daha sığ', aria_dn: 'Daha derin',
   },
@@ -1695,9 +1709,9 @@ const L = {
     share_day: 'Day {d}: {kg} kg · sales {m}', share_daily: 'Daily challenge {d} · streak {s}', share_end: '{r} · net worth {w} · {st}/3 stars',
     badge_reis: 'Harbour chief', badge_3star: 'Three-star season', badge_girgir: 'Purse seiner owner', badge_first: 'First school', badge_storm: 'Storm survivor',
     news_title: "What's new", hist_title: 'Recent seasons', hist_none: 'No finished season yet.', ver_label: 'v{v} · {d}', ver_date: 'Dec 2026', hist_reis: 'Reis', hist_bank: 'Bank', hist_day: 'Day {d}',
-    news_1: 'Personal records: biggest haul, best daily catch and sales, and longest clean streak are now saved, shown in this window, and announced when you beat them.', news_2: 'Clean-haul feedback: closing the circle well shows a "Clean close" message and a streak counter (scoring is unchanged).', news_3: 'First-minutes tips: short one-time hints for the sonar, approaching a school and selling; can be turned off in Settings.', news_4: 'Previous release: camera, save, mobile and accessibility fixes (v2.2).',
+    news_1: 'Personal records: biggest haul, best daily catch and sales, and longest clean streak are now saved, shown in this window, and announced when you beat them.', news_2: 'After-haul feedback: when the net did not close well you see how many fish escaped, plus a short one-time technique tip (scoring is unchanged).', news_3: 'School shapes: turn it on in Settings and species are told apart by shape as well as colour on the sonar and map (for colour-blind players).', news_4: 'Previous release: clean-haul streak and first-minutes tips (v2.3).',
     tip_sonar: 'Tip: glowing blips on the sonar are fish schools. Head toward one.', tip_near: 'Close to a school: press Space to set the net and circle the school.', tip_nearTouch: 'Close to a school: tap the Net button and circle the school.', tip_sell: 'Fish in the hold: head back to harbour and sell, fish lose freshness over time.',
-    tips_label: 'Tips', tips_on: 'On', tips_off: 'Off', haul_clean: 'Clean close!', haul_streak: 'Clean haul streak ×{n}',
+    tips_label: 'Tips', tips_on: 'On', tips_off: 'Off', shapes_label: 'School shapes', haul_esc: 'Fish escaped through the gap: {n}', haul_deep: 'Fish below the net depth: {n}', haul_miss: 'Very few fish were circled', tip_ringLead: 'Schools move: set the net a little ahead of the school and draw a wide circle that wraps all of it.', tip_ringClose: 'Close the circle: bring the end of the net back to where it started. The smaller the gap, the fewer fish escape.', tip_ringDeep: 'The fish were below the net depth: the dashed yellow line on the sonar is your net depth, schools shallower than it go into the net.', haul_clean: 'Clean close!', haul_streak: 'Clean haul streak ×{n}',
     rec_title: 'Personal records', rec_bestHaul: 'Biggest haul', rec_bestDayKg: 'Best daily catch', rec_bestDaySales: 'Best daily sales', rec_bestStreak: 'Longest clean streak', rec_hauls: 'Total hauls', rec_kg: 'Total catch', rec_none: 'No records yet.', toast_rec: 'New record: {r} · {v}', sum_rec: 'New record',
     aria_speed: 'Time speed', aria_map: 'Map', aria_pause: 'Pause', aria_sound: 'Toggle sound', aria_lang: 'Switch language', aria_gauges: 'Gauges', aria_gear: 'Switch fishing gear', aria_up: 'Shallower', aria_dn: 'Deeper',
   },
@@ -1716,6 +1730,7 @@ function applyLang() {
   document.body.classList.toggle('lowq', S.quality === 'low');
   $('sLow').classList.toggle('sel', S.quality === 'low'); $('sHigh').classList.toggle('sel', S.quality === 'high');
   $('sTipOn').classList.toggle('sel', !tipsLoad().off); $('sTipOff').classList.toggle('sel', tipsLoad().off);
+  $('sShpOn').classList.toggle('sel', SHAPES); $('sShpOff').classList.toggle('sel', !SHAPES);
   document.querySelectorAll('.tabs .btn').forEach(b => { b.textContent = t({ market: 'market', upg: 'upgrades', boat: 'boat', yard: 'yard' }[b.dataset.tab]); });
   $('hTitle').textContent = t('harbor_title') + ' · ' + t('b_' + BC().id);
   $('bNetT').textContent = t('net_set');
@@ -2164,7 +2179,7 @@ function startHaul() {
   const n = G.net; if (n.phase !== 'set') return;
   if (n.pts.length < 8) { stowNet(); toast(t('toast_empty'), 'info'); return; }
   const P = n.pts, a = P[0], z = P[P.length - 1]; n.gap = Math.hypot(a.x - z.x, a.z - z.z);
-  const mid = { x: (a.x + z.x) / 2, z: (a.z + z.z) / 2 }; n.kg = [0, 0, 0, 0]; n.members = 0; n.lidaki = [false, false, false, false]; n.lidKg = [0, 0, 0, 0];
+  const mid = { x: (a.x + z.x) / 2, z: (a.z + z.z) / 2 }; n.escN = 0; n.deepN = 0; n.kg = [0, 0, 0, 0]; n.members = 0; n.lidaki = [false, false, false, false]; n.lidKg = [0, 0, 0, 0];
   if (n.gap > 22) toast(t('toast_gap'), 'bad');
   for (const s of G.schools) {
     const sp = SPECIES[s.sp]; const keep = [];
@@ -2173,8 +2188,8 @@ function startHaul() {
       if (ptInPoly(wx, wz, P) && s.dep + f.y <= n.depth) {
         const dg = Math.hypot(wx - mid.x, wz - mid.z), reach = n.gap * 1.4 + 4;
         let esc = false; if (n.gap > 3 && dg < reach) { const pe = clamp((n.gap - 3) / 28, 0, 0.95) * (1 - dg / reach) * sp.slip; esc = f.b < pe; }
-        caught = !esc;
-      }
+        caught = !esc; if (esc) n.escN++;
+      } else if (ptInPoly(wx, wz, P)) n.deepN++; // read-only counters for the post-haul feedback: fish inside the ring but below the net
       if (caught) {
         const kgCaught = s.kgPer * (0.9 + rand() * 0.2);
         n.kg[s.sp] += kgCaught;
@@ -2226,8 +2241,15 @@ function recHaul(got) {
   if (got >= 1) { const R = recLoad(); R.hauls++; R.kg += got; recSave(); recBeat('bestHaul', got); }
   if (n.gear === 'halka') { // ring net only: the gap measured when the circle was closed
     if (got >= 1 && n.gap < 7 && n.members > 3) { cleanStreak++; toast(cleanStreak > 1 ? t('haul_streak', { n: cleanStreak }) : t('haul_clean'), 'good'); recBeat('bestStreak', cleanStreak); }
-    else cleanStreak = 0;
+    else { cleanStreak = 0; haulHint(got); }
   }
+}
+function haulHint(got) { // text only: says what went wrong with a ring haul; the matching technique tip shows once (respects the Tips setting)
+  const n = G.net, e = n.escN | 0, d = n.deepN | 0, m = n.members | 0; let id = null;
+  if (d >= 3 && d > m) { id = 'ringDeep'; toast(t('haul_deep', { n: d }), 'info'); }
+  else if (e >= 3) { id = 'ringClose'; toast(t('haul_esc', { n: e }), 'info'); }
+  else if (m <= 3) { id = 'ringLead'; if (got >= 1) toast(t('haul_miss'), 'info'); }
+  if (!id) return; const T = tipsLoad(); if (!T.off && !T.seen[id]) tipShow(id);
 }
 function recDay(td) { if (isQuiet()) return; recBeat('bestDayKg', td.catch.reduce((a, b) => a + b, 0), true); recBeat('bestDaySales', td.sales, true); }
 function renderRecs() {
@@ -3536,7 +3558,8 @@ function drawSonar(dt) {
     for (const f of s.mem) {
       const wx = s.x + f.x, wz = s.z + f.z; const x0 = px(wx, wz), y0 = py(wx, wz); const dx = x0 - cx, dy = y0 - cy; if (dx * dx + dy * dy > rad * rad) continue;
       const ang = Math.atan2(dy, dx) + Math.PI / 2, d = ((sw - ang) % TAU + TAU) % TAU, glow = Math.exp(-d * 1.8);
-      const deep = s.dep + f.y > nd; sctx.globalAlpha = (deep ? 0.45 : 0.8) + 0.2 * glow; sctx.fillStyle = col; sctx.beginPath(); sctx.arc(x0, y0, 3.2 + glow * 1.2, 0, TAU); sctx.fill();
+      const deep = s.dep + f.y > nd; sctx.globalAlpha = (deep ? 0.45 : 0.8) + 0.2 * glow; sctx.fillStyle = col;
+      if (SHAPES) shapeMark(sctx, s.sp, x0, y0, 4.6 + glow * 1.2); else { sctx.beginPath(); sctx.arc(x0, y0, 3.2 + glow * 1.2, 0, TAU); sctx.fill(); }
     }
   }
   sctx.globalAlpha = 1;
@@ -3547,7 +3570,7 @@ function drawSonar(dt) {
   // contact rings (inside the radar clip), labels are drawn after the clip is released
   const cs = sonarContacts().sort((a, c) => a.dist - c.dist).slice(0, 4); const labels = [];
   for (const c of cs) {
-    const cx0 = px(c.x, c.z), cy0 = py(c.x, c.z), r = Math.max(10, c.rad * sc); sctx.strokeStyle = SPECIES[c.sp].col; sctx.lineWidth = 2; sctx.setLineDash([6, 5]); sctx.beginPath(); sctx.arc(cx0, cy0, r + 4, 0, TAU); sctx.stroke(); sctx.setLineDash([]);
+    const cx0 = px(c.x, c.z), cy0 = py(c.x, c.z), r = Math.max(10, c.rad * sc); sctx.strokeStyle = SPECIES[c.sp].col; sctx.lineWidth = 2; sctx.setLineDash(SHAPES ? SHAPE_DASH[c.sp] : [6, 5]); sctx.beginPath(); sctx.arc(cx0, cy0, r + 4, 0, TAU); sctx.stroke(); sctx.setLineDash([]);
     const tag = c.lidaki ? ' [' + t('lidaki') + ']' : '';
     labels.push({ x: cx0, y: cy0, r, lbl: t('sp_' + SPECIES[c.sp].id) + tag + ' ' + t('depth', { d: Math.round(c.depth) }) + (G.up.sonar >= 1 ? ' ' + t('est', { k: Math.round(c.kg / 10) * 10 }) : '') });
   }
@@ -3592,13 +3615,13 @@ function drawMap() {
   mctx.strokeStyle = '#d6d2c4'; mctx.lineWidth = 4; for (const m of MOLES) { mctx.beginPath(); m.forEach((q, i) => { const p = MP(q[0], q[1]); i ? mctx.lineTo(p[0], p[1]) : mctx.moveTo(p[0], p[1]); }); mctx.stroke(); }
   const hp = MP(DOCK.x, DOCK.z); mctx.fillStyle = '#FFB74D'; mctx.beginPath(); mctx.arc(hp[0], hp[1], 8, 0, TAU); mctx.fill(); mctx.fillStyle = '#fff'; mctx.font = '700 14px "Segoe UI",Arial'; mctx.fillText(t('map_harbor'), hp[0] + 12, hp[1] + 5);
   const bp = MP(G.boat.x, G.boat.z); mctx.strokeStyle = 'rgba(255,255,255,.4)'; mctx.setLineDash([6, 6]); mctx.beginPath(); mctx.arc(bp[0], bp[1], sonarRange() * s, 0, TAU); mctx.stroke(); mctx.setLineDash([]);
-  for (const id in G.seen) { const q = G.seen[id], age = G.time - q.t; if (age > 140) continue; const p = MP(q.x, q.z); mctx.globalAlpha = clamp(1 - age / 140, 0.25, 1); mctx.fillStyle = SPECIES[q.sp].col; mctx.beginPath(); mctx.arc(p[0], p[1], 7, 0, TAU); mctx.fill(); mctx.strokeStyle = '#06233a'; mctx.lineWidth = 2; mctx.stroke(); }
+  for (const id in G.seen) { const q = G.seen[id], age = G.time - q.t; if (age > 140) continue; const p = MP(q.x, q.z); mctx.globalAlpha = clamp(1 - age / 140, 0.25, 1); mctx.fillStyle = SPECIES[q.sp].col; if (SHAPES) shapeMark(mctx, q.sp, p[0], p[1], 7); else { mctx.beginPath(); mctx.arc(p[0], p[1], 7, 0, TAU); mctx.fill(); } mctx.strokeStyle = '#06233a'; mctx.lineWidth = 2; mctx.stroke(); }
   mctx.globalAlpha = 1;
   mctx.save(); mctx.translate(bp[0], bp[1]); mctx.rotate(G.boat.h + Math.PI / 2); mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.moveTo(0, -12); mctx.lineTo(8, 9); mctx.lineTo(-8, 9); mctx.closePath(); mctx.fill(); mctx.restore();
   mctx.fillStyle = '#fff'; mctx.fillText(t('map_boat'), bp[0] + 12, bp[1] - 8);
   if (G.wx.phase === 'storm' || G.wx.phase === 'warn') { mctx.fillStyle = 'rgba(255,100,80,.9)'; mctx.font = '800 20px "Segoe UI",Arial'; mctx.fillText(weatherInfo().t1, 14, 28); }
   // legend
-  let lx = W - 12; mctx.font = '700 14px "Segoe UI",Arial'; mctx.textAlign = 'right'; SPECIES.forEach((sp, i) => { mctx.fillStyle = sp.col; const lbl = t('sp_' + sp.id); mctx.fillText(lbl, lx, 24 + i * 20); mctx.beginPath(); mctx.arc(lx - mctx.measureText(lbl).width - 12, 19 + i * 20, 6, 0, TAU); mctx.fill(); }); mctx.textAlign = 'left';
+  let lx = W - 12; mctx.font = '700 14px "Segoe UI",Arial'; mctx.textAlign = 'right'; SPECIES.forEach((sp, i) => { mctx.fillStyle = sp.col; const lbl = t('sp_' + sp.id); mctx.fillText(lbl, lx, 24 + i * 20); if (SHAPES) shapeMark(mctx, i, lx - mctx.measureText(lbl).width - 12, 19 + i * 20, 6); else { mctx.beginPath(); mctx.arc(lx - mctx.measureText(lbl).width - 12, 19 + i * 20, 6, 0, TAU); mctx.fill(); } }); mctx.textAlign = 'left';
 }
 
 /* ---------- harbour screen */
@@ -3831,6 +3854,8 @@ $('sTR').addEventListener('click', () => { S.lang = 'tr'; saveSettings(); applyL
 $('sLow').addEventListener('click', () => { S.quality = 'low'; saveSettings(); qualityChanged(); }); $('sHigh').addEventListener('click', () => { S.quality = 'high'; saveSettings(); qualityChanged(); });
 $('sTipOn').addEventListener('click', () => { const T = tipsLoad(); T.off = false; T.seen = {}; tipsSave(); applyLang(); }); // turning tips back on replays them
 $('sTipOff').addEventListener('click', () => { tipsLoad().off = true; tipsSave(); applyLang(); });
+const setShapes = on => { SHAPES = on; if (!isQuiet()) store.set(KEY_SHAPES, on ? '1' : '0'); applyLang(); };
+$('sShpOn').addEventListener('click', () => setShapes(true)); $('sShpOff').addEventListener('click', () => setShapes(false));
 $('sFull').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { } });
 function qualityChanged() { applyLang(); setupShadows(); resize(); if (headlands) headlands.visible = S.quality !== 'low'; for (const P of [foam, spray]) if (P) { scene.remove(P.m); P.m.geometry.dispose(); P.m.material.dispose(); } if (rainP) { scene.remove(rainP); rainP.geometry.dispose(); rainP.material.dispose(); } initParticles(); }
 

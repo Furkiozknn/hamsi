@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## v2.4 · Aralık 2026
+
+- **Çekim sonrası geri bildirim:** Halka ağı temiz kapanmadığında açıklıktan kaçan balık sayısı, ağın derinliğinin altında kalan balık sayısı ya da «çok az balık çevrildi» bilgisi bildirim olarak gösterilir. Yalnızca yazıdır; puanlama ve simülasyon değişmedi.
+- **Halka tekniği ipuçları:** Üç yeni ipucu (sürünün önüne at, çemberi kapat, ağ derinliği) ilgili hata olunca birer kez gösterilir; mevcut «İpuçları» ayarıyla (`arena.hamsi.tips`) kapatılır.
+- **Sürü şekilleri (renk körü desteği):** Ayarlar → Sürü şekilleri (`arena.hamsi.shapes`, varsayılan kapalı). Açıkken sonar noktaları, harita noktaları ve harita açıklaması türü renge ek olarak şekille gösterir (hamsi daire, istavrit kare, palamut üçgen, lüfer elmas); sonar temas halkalarının çizgi deseni de türe göre değişir.
+- Hepsi TR/EN; `?auto` ve sessiz kiplerde kayıt yazılmaz.
+
 ## v2.3 · Aralık 2026
 
 - **Kişisel rekorlar:** En büyük çekim, bir günde en çok av, bir günde en çok satış ve en uzun temiz kapanış serisi ile toplam çekim/av sayıları `arena.hamsi.records` anahtarında tutulur; Yenilikler penceresinde listelenir, rekor kırılınca bildirim ve gün özetinde «Yeni rekor» satırı çıkar. İlk değer yalnızca çıtayı belirler.
